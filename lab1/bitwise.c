@@ -1,8 +1,5 @@
 #include <stdarg.h>
 #include "bitwise.h"
-
-
-
 uint8_t clear(uint8_t msk, int pos) {
     return msk & ~(1 << pos);
 }
