@@ -37,7 +37,7 @@ int (timer_get_conf)(uint8_t timer, uint8_t *st) {
   uint8_t readback_cmd = TIMER_RB_CMD | TIMER_RB_COUNT_ | TIMER_RB_SEL(timer);
   if(sys_outb(TIMER_CTRL, readback_cmd) != 0) return 1;
 
-  uint32_t status;
+  uint8_t status;
   if(util_sys_inb(TIMER_0 + timer, &status) != 0) return 1;
 
   *st = status;
@@ -45,34 +45,41 @@ int (timer_get_conf)(uint8_t timer, uint8_t *st) {
   return 0;
 }
 
-int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field) {
-  switch (field)
-  {
-  case tsf_all:
-    printf("Timer %d config: 0x%02X\n", timer, st);
-    break;
 
-  case tsf_initial: {
-    uint8_t init = (conf >> 4) & 0x03;
-    printf("Initialization mode: %u\n", timer, st);
-    break;
+int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field){
+  
+  union timer_status_field_val val;
+
+  if (field == tsf_all){
+    val.byte = st;
   }
 
-  case tsf_mode: {
-    uint8_t init = (conf >> 1) & 0x07;
-    printf("Mode: %u\n", mode);
-    break;
+  else if (field == tsf_initial){
+    uint8_t init = (st >> 4) & 0x03;
+      switch(init) {
+          case 0: val.in_mode = INVAL_val; break;
+          case 1: val.in_mode = LSB_only; break;
+          case 2: val.in_mode = MSB_only; break; 
+          case 3: val.in_mode = MSB_after_LSB; break;
+    }
   }
 
-  case tsf_base: {
-    uint8_t bcd = (conf >> 4) & 0x03;
-    printf("Counting mode: %s\n", bcd ? "Binary Coded Decimal" : "Binary"); //chatGPT help
-    break;
+  else if (field == tsf_mode){
+    uint8_t mode = (st >> 1) & 0x07;
+    if (mode >=6) mode -= 4;
+
+    val.count_mode = mode;
   }
 
-  default:
-    return 1;
+  else if (field == tsf_base){
+    val.bcd = st & 0x01;
+  
   }
 
+  else return 1;
+
+  if (timer_print_config(timer, field, val) != 0) return 1;
+  
   return 0;
 }
+
