@@ -35,7 +35,7 @@ int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   return 0;
 }
 
-int hook_id = TIMER0_IRQ;
+static int hook_id = TIMER0_IRQ;
 
 int (timer_subscribe_int)(uint8_t *bit_no) {
   *bit_no = hook_id;
