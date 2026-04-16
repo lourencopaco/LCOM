@@ -4,7 +4,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
-#include"keyboard.h"
+#include "keyboard.h"
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -36,64 +36,77 @@ int(kbd_test_scan)() {
   int ipc_status, r;
   message msg;
 
-  uint8_t irq_set;
-  uint8_t bytes[2];
-  uint8_t size = 0;
-  bool done = false;
+  uint8_t irq_set;        //will store the interrupt bit mask
+  uint8_t bytes[2];       //array to store scancode (1 or 2 bytes)
+  uint8_t size = 0;       //number of bytes in current scancode
+  bool done = false;      //loop control (ends when ESC is released)
 
+  //subscribe keyboard interrupts
   if (kbd_subscribe_int(&irq_set) != 0)
     return 1;
 
+  // convert hook_id into bit mask
   irq_set = BIT(irq_set);
 
+  //loops until ESC break code is deteted
   while (!done) {
-
+    
+    /* Get a request message. */
     if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
         printf("driver_receive failed: %d\n", r);
         continue;
     }
 
-    if (is_ipc_notify(ipc_status)) {
+    if (is_ipc_notify(ipc_status)) { /* if message is notification */
         switch (_ENDPOINT_P(msg.m_source)) {
 
-            case HARDWARE:
+            case HARDWARE: /* hardware interrupt notification */
                 if (msg.m_notify.interrupts & irq_set) {
 
                     kbc_ih();
 
-                    if (!scancode_ready) continue;
+                    if (!scancode_ready) continue;  // ignore if we have no new scancode
                     scancode_ready = false;
 
+                    //if it's the first byte of a 2byte scancode (0xE0)
                     if (scancode_byte == SCANCODE_TWO_BYTE){
                       bytes[0] = scancode_byte;
                       size=1;
                       continue;
                     }
-
+                    
+                    //if it's 2 bytes, this is the second byte
                     if (size == 1){
                       bytes[1] = scancode_byte;
                       size = 2;
                     }
-                    else{
+                    // single byte scancode
+                    else{ 
                       bytes[0] = scancode_byte;
                       size = 1;
                     }
-
+                    // get last byte
                     uint8_t last = bytes[size -1];
-
+                    
+                    //!(last &BIT(7)) checks if it's make or break code
                     kbd_print_scancode(!(last & BIT(7)), size, bytes);
 
+                    //leave loop if ESC break code
                     if(last == ESC_BREAK_CODE) done = true;
-
+                    
                     size = 0;
                     }
 
                     break;
+
+                  default:
+                    break; /* no other notifications expected: do nothing */
+
             }
         }
     }
 
-  kbd_unsubscribe_int(); 
+  kbd_unsubscribe_int(); //unsubscribe keyboard interrupt
   return 0;
 }
 
