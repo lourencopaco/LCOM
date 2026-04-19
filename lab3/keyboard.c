@@ -36,3 +36,40 @@ void (kbc_ih)(){
     }
 
 }
+
+int (kbc_read_scancode)(uint8_t *byte){
+    uint8_t status;
+    int retries = KBC_MAX_RETRIES;
+
+    while(retries--){
+        if(util_sys_inb(KBC_ST_REG, &status) != 0) return 1;
+
+        if(status & KBC_OBF) {
+            if (util_sys_inb(KBC_OUT_BUF, byte) != 0) return 1;
+
+            if(status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return 1;
+
+            return 0;
+        }
+
+        tickdelay(micros_to_ticks(DELAY_US));
+
+    }
+
+    return 1;
+}
+
+int (kbc_enable_interrupts)(){
+    uint8_t cmd;
+
+    sys_outb(KBC_CMD_REG, KBC_READ_CMD);
+    util_sys_inb(KBC_OUT_BUF, &cmd);
+
+    cmd |= KBC_CMD_INT;
+
+    sys_outb(KBC_CMD_REG, KBC_WRITE_CMD);
+    sys_outb(KBC_IN_BUF, cmd);
+
+    
+    return 0;
+}

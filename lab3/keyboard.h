@@ -44,5 +44,6 @@ extern uint8_t scancode_byte;
 int (kbd_subscribe_int)(uint8_t *bit_no);
 int (kbd_unsubscribe_int)();
 void (kbc_ih)();
-
+int (kbc_read_scancode)();
+int (kbc_enable_interrupts)();
 #endif 

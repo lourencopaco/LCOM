@@ -111,10 +111,42 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t byte;
+  uint8_t bytes[2];
+  uint8_t size = 0;
+  bool two_byte;
+  bool done = false;
 
-  return 1;
+  while(!done){
+    if (kbc_read_scancode(&byte) != 0) continue;
+
+    if (byte == SCANCODE_TWO_BYTE){
+      two_byte = true;
+      bytes[0] = scancode_byte;
+      size=1;
+      continue;
+    }
+
+    if (two_byte){
+      bytes[1] = byte;
+      size = 2;
+      two_byte = false;
+    }
+    else{
+      bytes[0] = byte;
+      size = 1;
+    }
+
+    uint8_t last = bytes[size - 1];
+
+    kbd_print_scancode(!(last & BIT(7)), size, bytes);
+
+    if(last == ESC_BREAK_CODE) done = true;
+    
+  }
+
+  kbc_enable_interrupts();
+  return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
