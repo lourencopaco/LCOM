@@ -5,6 +5,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "keyboard.h"
+#include "i8254.h"
+
+extern int timer_counter;
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -150,8 +153,88 @@ int(kbd_test_poll)() {
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  int ipc_status, r;
+  message msg;
 
-  return 1;
+  uint8_t kbd_irq, timer_irq;
+
+  if (kbd_subscribe_int(&kbd_irq) != 0) return 1;
+  if (timer_subscribe_int(&timer_irq) != 0) return 1;
+
+  kbd_irq = BIT(kbd_irq);
+  timer_irq = BIT(timer_irq);
+
+  uint8_t bytes[2];
+  uint8_t size = 0;
+
+  bool done = false;
+
+  while (!done) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0){
+      printf("The driver_receive has failed: %d\n", r);
+      continue;
+    }
+
+    if (is_ipc_notify(ipc_status)){
+
+      switch (_ENDPOINT_P(msg.m_source)){
+
+        case HARDWARE: /* hardware interrupt notification */
+          if (msg.m_notify.interrupts & kbd_irq) { //Keyboard Interrupt
+
+            kbc_ih();
+
+            if (!scancode_ready) continue;  // ignore if we have no new scancode
+            scancode_ready = false;
+
+            //if it's the first byte of a 2byte scancode (0xE0)
+            if (scancode_byte == SCANCODE_TWO_BYTE){
+              bytes[0] = scancode_byte;
+              size=1;
+              continue;
+            }
+                      
+            //if it's 2 bytes, this is the second byte
+            if (size == 1){
+              bytes[1] = scancode_byte;
+              size = 2;
+            }
+            // single byte scancode
+            else{ 
+              bytes[0] = scancode_byte;
+              size = 1;
+            }
+            // get last byte
+            uint8_t last = bytes[size -1];
+                      
+            //!(last &BIT(7)) checks if it's make or break code
+            kbd_print_scancode(!(last & BIT(7)), size, bytes);
+
+            timer_counter = 0;
+
+
+            //leave loop if ESC break code
+            if(last == ESC_BREAK_CODE) done = true;
+
+            size = 0;
+                    
+          }
+          // Timer interrupt
+          if (msg.m_notify.interrupts & timer_irq){
+            timer_int_handler();
+
+            if (timer_counter >= n*60) done = true;
+
+          }
+
+          break;
+
+      }
+    }
+  }
+
+  timer_unsubscribe_int();
+  kbd_unsubscribe_int();
+
+  return 0;
 }

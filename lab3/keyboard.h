@@ -39,7 +39,7 @@ extern uint8_t scancode_byte;
 
 #define DELAY_US        20000  
 #define KBC_MAX_RETRIES 5   
-#define TIMER_FREQ  60
+//#define TIMER_FREQ  60
 
 int (kbd_subscribe_int)(uint8_t *bit_no);
 int (kbd_unsubscribe_int)();
