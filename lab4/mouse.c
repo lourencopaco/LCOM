@@ -10,7 +10,7 @@ uint8_t byte_index = 0;
 bool packet_ready = false;
 
 int (mouse_subscribe_int)(uint8_t *bit_no){
-    *bit_no = hook_id;
+    *bit_no = BIT(hook_id);
     return sys_irqsetpolicy(KBC_IRQ12, IRQ_REENABLE | IRQ_EXCLUSIVE, &hook_id);
 }
 
@@ -33,8 +33,9 @@ void (mouse_ih)(){
         
         if (status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return;
 
-        mouse_bytes[byte_index] = data;
-        byte_index++;
+        if (byte_index == 0 && !(data & BIT(3))) return;
+
+        mouse_bytes[byte_index++] = data;
 
         if (byte_index == 3){
             packet_ready = true;
@@ -103,6 +104,14 @@ int (mouse_write_command)(uint8_t cmd) {
         // send command to input buffer
         if (sys_outb(KBC_IN_BUF, cmd) != 0)
             return 1;
+
+        if (util_sys_inb(KBC_ST_REG, &status) != 0)
+            return 1;
+
+        if (!(status & KBC_OBF)) {
+            tickdelay(micros_to_ticks(DELAY_US));
+            continue;
+        }
         // read the response
         if (util_sys_inb(KBC_OUT_BUF, &response) != 0)
             return 1;

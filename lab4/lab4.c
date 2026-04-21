@@ -41,7 +41,7 @@ int (mouse_test_packet)(uint32_t cnt) {
 
   if(mouse_subscribe_int(&irq_set) != 0) return 1;
 
-  if(mouse_enable_data_reporting() != 0){
+  if(mouse_write_command(ENB_DATA_REPORT) != 0){
     mouse_unsubscribe_int();
     return 1;
   }
