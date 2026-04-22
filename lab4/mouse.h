@@ -5,6 +5,7 @@
 
 extern bool packet_ready;
 extern uint8_t mouse_bytes[3];
+extern uint8_t byte_index;
 
 
 #define KBC_IRQ12       12

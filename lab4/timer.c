@@ -52,7 +52,7 @@ int (timer_unsubscribe_int)() {
   return (sys_irqrmpolicy(&hook_id));
 }
 
-int timer_counter = 0;
+uint32_t timer_counter = 0;
 void (timer_int_handler)() {
   timer_counter++;
 }

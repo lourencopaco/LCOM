@@ -8,7 +8,7 @@
 #include "mouse.h"
 #include "i8254.h"
 
-extern int timer_counter;
+extern uint32_t timer_counter; //mouse_test_async()
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -104,25 +104,27 @@ int (mouse_test_async)(uint8_t idle_time) {
   message msg;
 
   uint8_t mouse_irq, timer_irq;
-  uint32_t packet_count = 0;
 
 
   if(mouse_subscribe_int(&mouse_irq) != 0) return 1;
-  if(timer_subscribe_int(&timer_irq) != 0) return 1;
-
-  mouse_irq = BIT(mouse_irq);
-  timer_irq = BIT(timer_irq);
-
-  if(mouse_write_command(ENB_DATA_REPORT) != 0){
+  if(timer_subscribe_int(&timer_irq) != 0){
     mouse_unsubscribe_int();
     return 1;
   }
 
+  if(mouse_write_command(ENB_DATA_REPORT) != 0){
+    mouse_unsubscribe_int();
+    timer_unsubscribe_int();
+    return 1;
+  }
+  mouse_irq = BIT(mouse_irq);
+  timer_irq = BIT(timer_irq);
+
   bool done = false;
 
   while(!done){
+
     if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0){
-      printf("The driver_receive has failed: %d\n", r);
       continue;
     }
 
@@ -140,13 +142,14 @@ int (mouse_test_async)(uint8_t idle_time) {
 
               process_packet(&pp);
 
-              packet_count++;
+              packet_ready = false;
+
+              timer_counter = 0;
 
             }
 
-            timer_counter = 0;
           }
-          // Timer interrupt
+          // o Timer interrupt
           if (msg.m_notify.interrupts & timer_irq){
             timer_int_handler();
 
@@ -160,10 +163,11 @@ int (mouse_test_async)(uint8_t idle_time) {
       }
     }
 
+  mouse_write_command(DSB_DATA_REPORT);
+
   timer_unsubscribe_int();
   mouse_unsubscribe_int();
   
   return 0;
-  }
-
+}
 
