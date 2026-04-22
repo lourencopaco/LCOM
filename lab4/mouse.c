@@ -10,7 +10,7 @@ uint8_t byte_index = 0;
 bool packet_ready = false;
 
 int (mouse_subscribe_int)(uint8_t *bit_no){
-    *bit_no = BIT(hook_id);
+    *bit_no = hook_id;
     return sys_irqsetpolicy(KBC_IRQ12, IRQ_REENABLE | IRQ_EXCLUSIVE, &hook_id);
 }
 
@@ -19,28 +19,30 @@ int (mouse_unsubscribe_int)(){
 }
 
 
-void (mouse_ih)(){
-    uint8_t status;
-    uint8_t data;
+void (mouse_ih)() {
+    uint8_t status, data;
 
-    if (util_sys_inb(KBC_ST_REG, &status) != 0) return;
+    if(util_sys_inb(KBC_ST_REG, &status) != 0) return;
 
-    if(status & KBC_OBF){
+    if(!(status & KBC_OBF)) return;
 
-        if (!(status & KBC_AUX)) return;
+    if(!(status & KBC_AUX)) return;
 
-        if (util_sys_inb(KBC_OUT_BUF, &data) != 0) return;
-        
-        if (status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return;
+    if(status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return;
 
-        if (byte_index == 0 && !(data & BIT(3))) return;
+    if(util_sys_inb(KBC_OUT_BUF, &data) != 0) return;
 
-        mouse_bytes[byte_index++] = data;
+    
+    if(byte_index == 0 && !(data & BIT(3))) {
+        byte_index = 0;
+        return;
+    }
 
-        if (byte_index == 3){
-            packet_ready = true;
-            byte_index = 0;
-        }
+    mouse_bytes[byte_index++] = data;
+
+    if(byte_index == 3) {
+        packet_ready = true;
+        byte_index = 0;
     }
 }
 
@@ -74,13 +76,12 @@ void (process_packet)(struct packet *pp){
 }
 
 int (mouse_write_command)(uint8_t cmd) {
-    uint8_t response;
+    uint8_t response, status;
     int attempts = 0;
 
     while (attempts < KBC_MAX_RETRIES) {
 
         // wait for input buffer tobe empty
-        uint8_t status;
         if (util_sys_inb(KBC_ST_REG, &status) != 0)
             return 1;
 
@@ -105,25 +106,38 @@ int (mouse_write_command)(uint8_t cmd) {
         if (sys_outb(KBC_IN_BUF, cmd) != 0)
             return 1;
 
-        if (util_sys_inb(KBC_ST_REG, &status) != 0)
-            return 1;
+        int wait_attempts = 0;
+        while (wait_attempts < KBC_MAX_RETRIES) {
 
-        if (!(status & KBC_OBF)) {
+            if (util_sys_inb(KBC_ST_REG, &status) != 0)
+                return 1;
+
+            if (status & KBC_OBF) {
+
+                if (!(status & KBC_AUX)) {
+                    (void) util_sys_inb(KBC_OUT_BUF, &response);
+                    continue;
+                }
+
+                if (status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) {
+                    (void) util_sys_inb(KBC_OUT_BUF, &response);
+                    continue;
+                }
+
+                if (util_sys_inb(KBC_OUT_BUF, &response) != 0)
+                    return 1;
+
+                if (response == ACK)
+                    return 0;
+
+                if (response == NACK || response == ERROR) {
+                    attempts++;
+                    break;
+                }
+            }
+
             tickdelay(micros_to_ticks(DELAY_US));
-            continue;
-        }
-        // read the response
-        if (util_sys_inb(KBC_OUT_BUF, &response) != 0)
-            return 1;
-
-        if (response == SUCESSFUL) {
-            return 0;
-        }
-
-        if (response == UNSUCESSFUL || response == ERROR) {
-            attempts++;
-            tickdelay(micros_to_ticks(DELAY_US));
-            continue;
+            wait_attempts++;
         }
     }
 

@@ -31,8 +31,8 @@ extern uint8_t mouse_bytes[3];
 #define ENB_DATA_REPORT 0xF4
 #define DSB_DATA_REPORT 0xF5
 
-#define SUCESSFUL       0xFA
-#define UNSUCESSFUL     0xFE
+#define ACK             0xFA
+#define NACK            0xFE
 #define ERROR           0xFC
 
 

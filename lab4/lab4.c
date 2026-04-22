@@ -36,10 +36,15 @@ int (mouse_test_packet)(uint32_t cnt) {
   int ipc_status;
   message msg;
 
-  uint8_t irq_set;
+  uint8_t bit_no;
+  uint32_t irq_set;
   uint32_t packet_count = 0;
 
-  if(mouse_subscribe_int(&irq_set) != 0) return 1;
+  if(mouse_subscribe_int(&bit_no) != 0) return 1;
+
+  irq_set = BIT(bit_no);
+
+  tickdelay(micros_to_ticks(DELAY_US)); //does this solve?
 
   if(mouse_write_command(ENB_DATA_REPORT) != 0){
     mouse_unsubscribe_int();
