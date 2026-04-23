@@ -44,7 +44,6 @@ int (kbc_read_scancode)(uint8_t *scancode, bool *full) {
 
     if (util_sys_inb(KBC_ST_REG, &status) != 0) return 1;
 
-    // Output buffer must be full and should not be mouse data (BIT 5)
     if ((status & KBC_OBF) && !(status & BIT(5))) {
         if (util_sys_inb(KBC_OUT_BUF, scancode) != 0) return 1;
         if (status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return 1;
@@ -65,9 +64,9 @@ int (kbc_write_cmd_byte)(uint8_t cmd_byte) {
 
 int (kbc_issue_cmd)(uint8_t cmd) {
     uint8_t status;
-    for (int i = 0; i < 10; i++) { // Max retries
+    for (int i = 0; i < 10; i++) { 
         if (util_sys_inb(KBC_ST_REG, &status) != 0) return 1;
-        if (!(status & KBC_ST_IBF)) { // Wait for Input Buffer Empty
+        if (!(status & KBC_ST_IBF)) { 
             return sys_outb(KBC_CMD_REG, cmd);
         }
         tickdelay(micros_to_ticks(DELAY_US));
@@ -79,7 +78,7 @@ int (kbc_read_response)(uint8_t *data) {
     uint8_t status;
     for (int i = 0; i < 10; i++) {
         if (util_sys_inb(KBC_ST_REG, &status) != 0) return 1;
-        if (status & KBC_OBF) { // Wait for Output Buffer Full
+        if (status & KBC_OBF) { 
             return util_sys_inb(KBC_OUT_BUF, data);
         }
         tickdelay(micros_to_ticks(DELAY_US));
