@@ -4,7 +4,7 @@
 #include "mouse.h"
 
 
-static int hook_id = 12;
+static int hook_id = 1;
 uint8_t mouse_bytes[3];
 uint8_t byte_index = 0;
 bool packet_ready = false;
@@ -26,14 +26,16 @@ void (mouse_ih)() {
 
     if(!(status & KBC_OBF)) return;
 
+    if(status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return;
+
     if(!(status & KBC_AUX)) return;
 
-    if(status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return;
+    //if(status & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return;
 
     if(util_sys_inb(KBC_OUT_BUF, &data) != 0) return;
 
     
-    if(byte_index == 0 && !(data & BIT(3))) {
+    if(byte_index == 0 && !(data & BIT(3))) { //byte 1 has always bit 3 = 1
         byte_index = 0;
         return;
     }

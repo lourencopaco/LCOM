@@ -41,7 +41,7 @@ int (timer_subscribe_int)(uint8_t *bit_no) {
   *bit_no = hook_id;
 
   return 0;*/
-  *bit_no = hook_id;
+  *bit_no = 1 << hook_id;
   return sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &hook_id);
 
 }

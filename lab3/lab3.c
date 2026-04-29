@@ -114,37 +114,39 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-  uint8_t byte;
-  uint8_t bytes[2];
-  uint8_t size = 0;
+  uint8_t byte;     
+  uint8_t bytes[2]; //scancode can be 1 or 2 bytes
+  uint8_t size = 0; //num byte of the scan code (again between 1 or 2)
   bool two_byte;
   bool done = false;
 
   while(!done){
-    if (kbc_read_scancode(&byte) != 0) continue;
 
-    if (byte == SCANCODE_TWO_BYTE){
-      two_byte = true;
+    if (kbc_read_scancode(&byte) != 0) continue;  // read a byte from KBC
+                                                  // if it goes wrong, try again (polling)
+
+    if (byte == SCANCODE_TWO_BYTE){ //check if it has prefix 0xE0
+      two_byte = true;              
       bytes[0] = scancode_byte;
       size=1;
       continue;
     }
 
-    if (two_byte){
+    if (two_byte){                  //if it's 2 bytes, go here
       bytes[1] = byte;
       size = 2;
       two_byte = false;
     }
-    else{
+    else{                           //if not, here
       bytes[0] = byte;
       size = 1;
     }
 
-    uint8_t last = bytes[size - 1];
+    uint8_t last = bytes[size - 1]; //get last byte, to determine their make/break scancode
 
-    kbd_print_scancode(!(last & BIT(7)), size, bytes);
+    kbd_print_scancode(!(last & BIT(7)), size, bytes); //'!(last & BIT(7))'checks if it's make (0) or break (1)
 
-    if(last == ESC_BREAK_CODE) done = true;
+    if(last == ESC_BREAK_CODE) done = true; //exit if equal to 0x81
     
   }
 

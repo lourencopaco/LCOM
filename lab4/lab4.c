@@ -105,6 +105,7 @@ int (mouse_test_async)(uint8_t idle_time) {
 
   uint8_t mouse_irq, timer_irq;
 
+  if(mouse_write_command(ENB_DATA_REPORT) != 0) return 1;
 
   if(mouse_subscribe_int(&mouse_irq) != 0) return 1;
   if(timer_subscribe_int(&timer_irq) != 0){
@@ -112,11 +113,11 @@ int (mouse_test_async)(uint8_t idle_time) {
     return 1;
   }
 
-  if(mouse_write_command(ENB_DATA_REPORT) != 0){
-    mouse_unsubscribe_int();
-    timer_unsubscribe_int();
-    return 1;
-  }
+  printf("mouse_sub %d\n", mouse_irq);
+  printf("timer_sub %d\n", timer_irq);
+
+
+
   mouse_irq = BIT(mouse_irq);
   timer_irq = BIT(timer_irq);
 
@@ -130,10 +131,34 @@ int (mouse_test_async)(uint8_t idle_time) {
 
     if (is_ipc_notify(ipc_status)){
 
-      switch (_ENDPOINT_P(msg.m_source)){
+      if (is_ipc_notify(ipc_status) && _ENDPOINT_P(msg.m_source) == HARDWARE) {
+            if (msg.m_notify.interrupts & timer_irq) {
+              printf("im in timer 'if'");
+              timer_int_handler();
+
+              if (timer_counter >= idle_time*60) done = true;
+
+            }
+            if (msg.m_notify.interrupts & mouse_irq) {
+              printf("im in mouse 'if'");
+
+              mouse_ih();
+
+              if (packet_ready){
+                struct packet pp;
+
+                process_packet(&pp);
+
+                timer_counter = 0;
+
+              }
+            }
+
+      /*switch (_ENDPOINT_P(msg.m_source)){
 
         case HARDWARE:
           if (msg.m_notify.interrupts & mouse_irq){
+            printf("im in mouse 'if'");
 
             mouse_ih();
 
@@ -142,8 +167,6 @@ int (mouse_test_async)(uint8_t idle_time) {
 
               process_packet(&pp);
 
-              packet_ready = false;
-
               timer_counter = 0;
 
             }
@@ -151,6 +174,7 @@ int (mouse_test_async)(uint8_t idle_time) {
           }
           // o Timer interrupt
           if (msg.m_notify.interrupts & timer_irq){
+            printf("im in timer 'if'");
             timer_int_handler();
 
             if (timer_counter >= idle_time*60) done = true;
@@ -159,15 +183,19 @@ int (mouse_test_async)(uint8_t idle_time) {
 
           break;
 
-          }
+          }*/
       }
     }
 
-  mouse_write_command(DSB_DATA_REPORT);
-
   timer_unsubscribe_int();
   mouse_unsubscribe_int();
+
+  mouse_write_command(DSB_DATA_REPORT);
+
   
   return 0;
 }
+}
+
+
 
