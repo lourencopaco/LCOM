@@ -1,0 +1,6 @@
+@lcflib.a:2019, lcf_start
+  video_test_rectangle(mode, x, y, width, height, color)
+> video_test_rectangle(0x115, 100, 100, 200, 150, 0x00ff0000 [16711680])
+  @lab5.c:57, video_test_rectangle
+    vg_init(mode)
+  > vg_init(0x115)
