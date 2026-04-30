@@ -58,36 +58,27 @@ void *(vg_init)(uint16_t mode){
     return 0;
 }
 
-int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
+int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) { // ajuste no 32 bits
 
     if (x >= vmi.XResolution || y >= vmi.YResolution) return 1;
 
     unsigned int index = (y * vmi.XResolution + x) * bytes_per_pixel;
 
-    for (unsigned int j = 0; j < bytes_per_pixel; j++) {
-        video_mem[index + j] = (color >> (8 * j)) & 0xFF;
-    }
+    video_mem[index] = color;
+
 
     return 0;
 }
 
 int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t length, uint32_t color) {
 
-    for (uint16_t i = 0; i < length; i++) {
-        if (vg_draw_pixel(x + i, y, color) != 0)
-            return 1;
-    }
-
+    for (uint16_t i = 0; i < length; i++) vg_draw_pixel(x + i, y, color);
     return 0;
 }
 
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
 
-    for (uint16_t i = 0; i < height; i++) {
-        if (vg_draw_hline(x, y + i, width, color) != 0)
-            return 1;
-    }
-
+    for (uint16_t i = 0; i < height; i++) vg_draw_hline(x, y + i, width, color);
     return 0;
 }
 
