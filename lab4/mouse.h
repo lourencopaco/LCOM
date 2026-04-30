@@ -11,9 +11,9 @@
 #define KBC_OUT_BUF     0x60
 #define KBC_IN_BUF      0x60
 
-#define KBC_OBF         BIT(0)   /* Output buffer full */
-#define KBC_ST_IBF      BIT(1)   /* Input buffer full */
-#define KBC_MOUSE_DATA  BIT(5)   /* Output buffer data is from mouse */
+#define KBC_OBF         BIT(0)   
+#define KBC_ST_IBF      BIT(1)   
+#define KBC_MOUSE_DATA  BIT(5)   
 #define KBC_TIMEOUT_ERR BIT(6)
 #define KBC_PARITY_ERR  BIT(7)
 
