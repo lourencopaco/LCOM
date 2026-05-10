@@ -64,8 +64,8 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) { // ajuste no 32 bi
 
     unsigned int index = (y * vmi.XResolution + x) * bytes_per_pixel;
 
-    video_mem[index] = color;
-
+    //video_mem[index] = color;
+    memcpy(&video_mem[index], &color, bytes_per_pixel);
 
     return 0;
 }
@@ -79,6 +79,26 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t length, uint32_t color) {
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
 
     for (uint16_t i = 0; i < height; i++) vg_draw_hline(x, y + i, width, color);
+    return 0;
+}
+
+int (vg_draw_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
+ 
+    xpm_image_t img;
+ 
+    uint8_t *pixmap = xpm_load(xpm, XPM_INDEXED, &img);
+ 
+    if (pixmap == NULL) return 1;
+ 
+    for (uint16_t row = 0; row < img.height; row++) {
+        for (uint16_t col = 0; col < img.width; col++) {
+ 
+            uint8_t color = pixmap[row * img.width + col];
+ 
+            if (vg_draw_pixel(x + col, y + row, color) != 0) return 1;
+        }
+    }
+ 
     return 0;
 }
 
