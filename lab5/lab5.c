@@ -1,12 +1,14 @@
 // IMPORTANT: you must include the following line in all your C files
 #include <lcom/lcf.h>
 
-#include "keyboard.h"
 #include <lcom/lab5.h>
+
 #include <stdint.h>
 #include <stdio.h>
 
 // Any header files included below this line should have been created by you
+#include "graphic.h"
+#include "keyboard.h"
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -33,88 +35,124 @@ int main(int argc, char *argv[]) {
 }
 
 int(video_test_init)(uint16_t mode, uint8_t delay) {
-  reg86_t reg;
-  memset(&reg, -1, sizeof(reg));
 
-  reg.intno = 0x10;
-  reg.ah = 0x4F;
-  reg.al = 0x02;
-  reg.bx = mode | BIT(14);
+  reg86_t reg;
+
+  memset(&reg, 0, sizeof(reg));
+
+  reg86_setter(&reg, mode);
 
   if (sys_int86(&reg) != 0) {
-    printf("sys_int86 failed \n");
     return 1;
   }
 
-  tickdelay(micros_to_ticks(delay * 10000000));
+  sleep(delay);
 
-  return vg_exit();
+  vg_exit();
+
+  return 0;
 }
 
 int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
                           uint16_t height, uint32_t color) {
-  // Step 1: map VRAM (must come before switching mode, per LCF requirements)
-  if (vg_init(mode) != 0) {
-    printf("vg_init() failed\n");
+
+  // graphic mode + drawing rectangle part
+  if (vg_init(mode) != 0)
     return 1;
-  }
 
-  // Step 2: switch to graphics mode
-  reg86_t reg;
-  memset(&reg, 0, sizeof(reg));
-  reg.intno = 0x10;
-  reg.ah = 0x4F;
-  reg.al = 0x02;
-  reg.bx = mode | BIT(14);
-
-  if (sys_int86(&reg) != OK) {
-    printf("sys_int86() failed\n");
+  if (vg_draw_rectangle(x, y, width, height, color) != 0)
     return 1;
-  }
 
-  // Step 3: draw the rectangle
-  if (vg_draw_rectangle(x, y, width, height, color) != 0) {
-    printf("vg_draw_rectangle() failed\n");
-    return 1;
-  }
-
-  // Step 4: wait for ESC breakcode then return to text mode
-  int ipc_status;
+  // ESC part
+  int ipc_status, r;
   message msg;
-  uint8_t kbd_hook = KBC_IRQ1;
+  uint8_t scancode = 0;
 
-  if (kbd_subscribe_int(&kbd_hook) != 0) {
-    printf("kbd_subscribe_int() failed\n");
+  uint8_t irq_set;
+  bool done = false;
+
+  if (kbd_subscribe_int(&irq_set) != 0)
     return 1;
-  }
 
-  bool esc_received = false;
-  while (!esc_received) {
-    if (driver_receive(ANY, &msg, &ipc_status) != 0)
+  irq_set = BIT(irq_set);
+
+  while (!done) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
       continue;
 
-    if (is_ipc_notify(ipc_status) &&
-        _ENDPOINT_P(msg.m_source) == _ENDPOINT_P(HARDWARE)) {
-      if (msg.m_notify.interrupts & BIT(kbd_hook)) {
-        kbc_ih();
-        if (scancode_ready && scancode_buf == ESC_BREAK_CODE)
-          esc_received = true;
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+
+      case HARDWARE:
+
+        if (msg.m_notify.interrupts & irq_set) {
+
+          kbc_ih();
+
+          if (!scancode_ready)
+            continue;
+
+          scancode_ready = false;
+
+          scancode = scancode_byte;
+
+          if (scancode == ESC_BREAK_CODE)
+            done = true;
+        }
+        break;
       }
     }
   }
 
-  if (kbd_unsubscribe_int() != 0) {
-    printf("kbd_unsubscribe_int() failed\n");
-    return 1;
-  }
+  kbd_unsubscribe_int();
 
-  // Step 5: return to text mode
-  return vg_exit();
+  vg_exit();
+
+  return 0;
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-  /* To be completed */
-  printf("%s(%8p, %u, %u): under construction\n", __func__, xpm, x, y);
+  uint8_t scancode = 0;
 
-  return 1;
+
+  // 1) Entrar no modo gráfico é feito automaticamente pelo LCF
+  if (vg_init(0x105) != 0)
+    return 1;
+  // 2) Carregar XPM
+  xpm_image_t img;
+  uint8_t *map = xpm_load(xpm, XPM_INDEXED, &img);
+
+  if (map == NULL) {
+    vg_exit();
+    return 1;
+  }
+
+  // 3) Desenhar XPM
+  vg_draw_xpm(x, y, img, map);
+
+  // 4) Subscrever teclado
+  uint8_t irq_set;
+  kbd_subscribe_int(&irq_set);
+
+  int ipc_status;
+  message msg;
+
+  while (scancode != ESC_BREAK_CODE) {
+    if (driver_receive(ANY, &msg, &ipc_status) != 0)
+      continue;
+
+    if (is_ipc_notify(ipc_status)) {
+      if (_ENDPOINT_P(msg.m_source) == HARDWARE) {
+        if (msg.m_notify.interrupts & BIT(irq_set)) {
+          kbc_ih();
+        }
+      }
+    }
+  }
+
+  // 5) Sair do modo gráfico
+  kbd_unsubscribe_int();
+  vg_exit();
+
+  return 0;
 }

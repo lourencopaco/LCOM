@@ -1,6 +1,630 @@
 @lcflib.a:2019, lcf_start
-  video_test_rectangle(mode, x, y, width, height, color)
-> video_test_rectangle(0x115, 100, 100, 200, 150, 0x00ff0000 [16711680])
-  @lab5.c:57, video_test_rectangle
-    vg_init(mode)
-  > vg_init(0x115)
+  video_test_xpm(xpm, x, y)
+> video_test_xpm(0x81b7ca0, 50, 50)
+  @lab5.c:121, video_test_xpm
+    xpm_load(xpm, XPM_INDEXED, &img)
+  > xpm_load(addr: 0x81b7ca0, XPM_INDEXED, addr: 0xeffff6f8)
+  < xpm_load(addr: 0x81b7ca0, XPM_INDEXED, addr: 0xeffff6f8 [32x15 : 480 bytes]) -> (ret: 0x821f000)
+  @keyboard.c:13, kbd_subscribe_int
+    sys_irqsetpolicy(KBC_IRQ1, IRQ_REENABLE | IRQ_EXCLUSIVE, &hook_id)
+  > sys_irqsetpolicy(1, 3, addr: 0x81ff658 [1])
+  < sys_irqsetpolicy(1, 3, addr: 0x81ff658 [10]) -> (ret: 0)
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x01 = 0b00000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x81 = 0b10000001])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x2e = 0b00101110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x26 = 0b00100110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xae = 0b10101110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xa6 = 0b10100110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x12 = 0b00010010])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x1e = 0b00011110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x92 = 0b10010010])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x1c = 0b00011100])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x9e = 0b10011110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x9c = 0b10011100])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x1d = 0b00011101])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x2e = 0b00101110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xae = 0b10101110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x2e = 0b00101110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xae = 0b10101110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x20 = 0b00100000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xa0 = 0b10100000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x20 = 0b00100000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xa0 = 0b10100000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x9d = 0b10011101])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x38 = 0b00111000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x3e = 0b00111110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xbe = 0b10111110])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xb8 = 0b10111000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xe0 = 0b11100000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0x38 = 0b00111000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xe0 = 0b11100000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)
+  < driver_receive(<[HARDWARE: 0b0000000000000000000000000000000000000000000000000000000000000010]>)
+  @lab5.c:145, video_test_xpm
+    kbc_ih()
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x64, addr: 0xeffff5d4)
+    < sys_inb(0x64, addr: 0xeffff5d4 [0x1d = 0b00011101])
+    @utils.c:25, util_sys_inb
+      sys_inb(port, &val_32)
+    > sys_inb(0x60, addr: 0xeffff5d4)
+    < sys_inb(0x60, addr: 0xeffff5d4 [0xb8 = 0b10111000])
+  @lab5.c:139, video_test_xpm
+    driver_receive(ANY, &msg, &ipc_status)
+  > driver_receive(ANY, addr: 0xeffff6b0, addr: 0xeffff6f0)

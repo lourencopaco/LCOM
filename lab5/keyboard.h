@@ -2,8 +2,6 @@
 #define _KEYBOARD_H_
 
 #include <lcom/lcf.h>
-#include <stdint.h>
-#include "i8254.h"
 
 extern bool scancode_ready;
 extern uint8_t scancode_byte;
@@ -41,22 +39,11 @@ extern uint8_t scancode_byte;
 
 #define DELAY_US        20000  
 #define KBC_MAX_RETRIES 5   
-
+//#define TIMER_FREQ  60
 
 int (kbd_subscribe_int)(uint8_t *bit_no);
 int (kbd_unsubscribe_int)();
 void (kbc_ih)();
-void (kbc_ih)(void);
-int kbc_read_scancode(uint8_t *scancode, bool *full);
-int kbc_read_cmd_byte(uint8_t *cmd_byte);
-int kbc_write_cmd_byte(uint8_t cmd_byte);
-int kbc_issue_cmd(uint8_t cmd);
-int kbc_read_response(uint8_t *data);
-int kbc_write_arg(uint8_t arg);
-extern uint8_t scancode_buf;
-extern bool scancode_ready;
-extern bool scancode_error;
-
+int (kbc_read_scancode)();
+int (kbc_enable_interrupts)();
 #endif 
-
-
