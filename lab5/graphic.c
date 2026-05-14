@@ -21,27 +21,17 @@ void(reg86_setter)(reg86_t *reg, uint16_t mode) {
   reg->bx = mode | BIT(14);
 }
 
-void (reg86_setter)(reg86_t *reg, uint16_t mode){
-    reg->intno = 0x10;
-    reg->ah = 0x4F;
-    reg->al = 0x02;
+int(graphic_setter)(reg86_t *reg, uint16_t mode) {
 
-    reg->bx = mode | BIT(14);
+  memset(reg, 0, sizeof(*reg));
+
+  reg86_setter(reg, mode);
+
+  if (sys_int86(reg) != 0)
+    return 1;
+
+  return 0;
 }
-
-int (graphic_setter)(reg86_t *reg, uint16_t mode){
-
-    memset(reg, 0, sizeof(*reg));
-
-    reg86_setter(reg, mode);
-
-    if (sys_int86(reg) != 0)
-        return 1;
-
-    return 0;
-}
-
-
 
 void *(vg_init)(uint16_t mode) {
   int r;
@@ -69,7 +59,8 @@ void *(vg_init)(uint16_t mode) {
     return NULL;
 
   reg86_t reg;
-  graphic_setter(&reg, mode); // second part - Change the video mode to the mode specified
+  graphic_setter(
+      &reg, mode); // second part - Change the video mode to the mode specified
 
   return 0;
 }

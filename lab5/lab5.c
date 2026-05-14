@@ -112,8 +112,6 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-  uint8_t scancode = 0;
-
 
   // 1) Entrar no modo gráfico é feito automaticamente pelo LCF
   if (vg_init(0x105) != 0)
@@ -121,7 +119,6 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
   // 2) Carregar XPM
   xpm_image_t img;
   uint8_t *map = xpm_load(xpm, XPM_INDEXED, &img);
-
   if (map == NULL) {
     vg_exit();
     return 1;
@@ -131,21 +128,43 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
   vg_draw_xpm(x, y, img, map);
 
   // 4) Subscrever teclado
-  uint8_t irq_set;
-  kbd_subscribe_int(&irq_set);
-
-  int ipc_status;
+  // ESC part
+  int ipc_status, r;
   message msg;
+  uint8_t scancode = 0;
 
-  while (scancode != ESC_BREAK_CODE) {
-    if (driver_receive(ANY, &msg, &ipc_status) != 0)
+  uint8_t irq_set;
+  bool done = false;
+
+  if (kbd_subscribe_int(&irq_set) != 0)
+    return 1;
+
+  irq_set = BIT(irq_set);
+
+  while (!done) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
       continue;
 
     if (is_ipc_notify(ipc_status)) {
-      if (_ENDPOINT_P(msg.m_source) == HARDWARE) {
-        if (msg.m_notify.interrupts & BIT(irq_set)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+
+      case HARDWARE:
+
+        if (msg.m_notify.interrupts & irq_set) {
+
           kbc_ih();
+
+          if (!scancode_ready)
+            continue;
+
+          scancode_ready = false;
+
+          scancode = scancode_byte;
+
+          if (scancode == ESC_BREAK_CODE)
+            done = true;
         }
+        break;
       }
     }
   }
