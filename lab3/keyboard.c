@@ -13,22 +13,18 @@ int (kbd_unsubscribe_int)() {
     return sys_irqrmpolicy(&kbd_hook_id);
 }
 
-void (kbc_ih)() {
+void (kbd_ih)() {
     uint8_t status;
-    if (util_sys_inb(KBD_STAT_REG, &status) != 0) return;
+    util_sys_inb(0x64, &status);
 
-    if (status & KBD_OBF) {
+    if (status & BIT(0)) {
         uint8_t data;
-        if (util_sys_inb(KBD_OUT_BUF, &data) != 0) return;
+        util_sys_inb(0x60, &data);
 
-        if (!(status & (KBD_PARITY | KBD_TIMEOUT))) {
-            scancode_byte = data;
-        } else {
-            scancode_byte = 0;
+        if (!(status & (BIT(7) | BIT(6)))) {
+            scancode = data;
         }
-    } else {
-        scancode_byte = 0;
-    }
+    } 
 }
 
 int (kbc_restore_interrupts)() {
