@@ -1,0 +1,9 @@
+# Compiled binaries
+proj
+
+# Object files
+*.o
+
+# Generated logs
+trace.txt
+output.txt

@@ -1,8 +1,8 @@
 // IMPORTANT: you must include the following line in all your C files
 #include <lcom/lcf.h>
 
+#include "animation.h"
 #include <lcom/lab5.h>
-
 #include <stdint.h>
 #include <stdio.h>
 
@@ -174,4 +174,9 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
   vg_exit();
 
   return 0;
+}
+
+int(video_test_move)(xpm_map_t xpm, uint16_t xi, uint16_t yi, uint16_t xf,
+                     uint16_t yf, int16_t speed, uint8_t fr_rate) {
+  return animation_run(xpm);
 }
