@@ -46,4 +46,5 @@ int (mouse_unsubscribe_int)();
 void (mouse_ih)();
 void (process_packet)(struct packet *pp);
 int (mouse_write_command)(uint8_t cmd);
+void (drain_output_buffer)();
 #endif 

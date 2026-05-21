@@ -109,10 +109,12 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
+    //XPM image part
     if (vg_init(0x105) != 0) return 1;
  
     if (vg_draw_xpm(xpm, x, y) != 0) return 1;
  
+    //ESC part
     int ipc_status, r;
     message msg;
     uint8_t scancode = 0;
