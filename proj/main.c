@@ -1,7 +1,7 @@
 #include "animation.h"
+#include "mage.h"
 #include "square.h"
 #include <lcom/lcf.h>
-
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
   lcf_trace_calls("/home/lcom/labs/THE_GAME/trace.txt");
@@ -15,5 +15,5 @@ int main(int argc, char *argv[]) {
 }
 
 int(proj_main_loop)(int argc, char *argv[]) {
-  return square_run((xpm_map_t)pic1);
+  return square_run((xpm_map_t)HPotion_xpm);
 }
