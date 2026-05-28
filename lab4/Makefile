@@ -1,7 +1,6 @@
 PROG = lab4
-SRCS = lab4.c mouse.c utils.c timer.c
+SRCS = lab4.c mouse.c  utils.c
 
-CFLAGS += -Wall -Wextra -pedantic
 DPADD += ${LIBLCF}
 LDADD += -llcf
 

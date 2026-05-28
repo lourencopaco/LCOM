@@ -1,18 +1,14 @@
-# name of the program (Minix service)
-PROG=lab5
-
-# source code files to be compiled
-SRCS = lab5.c graphic.c utils.c timer.c keyboard.c
-
-# additional compilation flags
-# "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
-
+PROG = lab5
+SRCS = lab5.c graphic.c utils.c timer.c keyboard.c animation.c videoCard.c
 CFLAGS += -pedantic
-
-# list of library dependencies (for Lab 2, only LCF library)
 DPADD += ${LIBLCF}
 LDADD += -llcf
-
-
-# include LCOM's makefile that does all the "heavy lifting"
 .include <minix.lcom.mk>
+
+lib:
+	ar rcs liblab5.a lab5.o graphic.o utils.o timer.o keyboard.o animation.o videoCard.o
+
+animation_test: animation.c graphic.c videoCard.c utils.c timer.c keyboard.c
+	cc -DANIMATION_STANDALONE -o animation_test \
+		animation.c graphic.c videoCard.c utils.c timer.c keyboard.c \
+		-llcf

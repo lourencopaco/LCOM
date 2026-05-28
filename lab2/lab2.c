@@ -1,12 +1,12 @@
 
-#include <lcom/lcf.h>
-#include <lcom/lab2.h>
 
-#include <lcom/timer.h>   
+#include <lcom/lab2.h>
+#include <lcom/lcf.h>
+
+#include <lcom/timer.h>
 
 #include <stdbool.h>
 #include <stdint.h>
-
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -32,56 +32,49 @@ int main(int argc, char *argv[]) {
   return 0;
 }
 
+int(timer_test_read_config)(uint8_t timer, enum timer_status_field field) {
+  uint8_t st;
 
+  if (timer_get_conf(timer, &st) != 0)
+    return 1;
 
-
-int (timer_test_read_config)(uint8_t timer, enum timer_status_field field) {
-      uint8_t st;  
-
-    if (timer_get_conf(timer, &st) != 0)
-        return 1;
-
-    return timer_display_conf(timer, st, field);
+  return timer_display_conf(timer, st, field);
 }
 
-int (timer_test_time_base)(uint8_t timer, uint32_t freq) {
-    return timer_set_frequency(timer, freq);
+int(timer_test_time_base)(uint8_t timer, uint32_t freq) {
+  return timer_set_frequency(timer, freq);
 }
 
-int (timer_test_int)(uint8_t time) {
-    uint8_t bit_no;
-    if (timer_subscribe_int(&bit_no) != 0)
-        return 1;
+int(timer_test_int)(uint8_t time) {
+  uint8_t bit_no;
+  if (timer_subscribe_int(&bit_no) != 0)
+    return 1;
 
-    int ipc_status;
-    message msg;
-    int counter = 0;           
-    int seconds = 0;           
+  int ipc_status;
+  message msg;
+  int counter = 0;
+  int seconds = 0;
 
-    while (seconds < time) {
-        if (driver_receive(ANY, &msg, &ipc_status) != 0)
-            continue;
+  while (seconds < time) {
+    if (driver_receive(ANY, &msg, &ipc_status) != 0)
+      continue;
 
-        if (is_ipc_notify(ipc_status) &&
-            (_ENDPOINT_P(msg.m_source) == HARDWARE)) {
+    if (is_ipc_notify(ipc_status) && (_ENDPOINT_P(msg.m_source) == HARDWARE)) {
 
-            if (msg.m_notify.interrupts & BIT(bit_no)) {
-                timer_int_handler();  
-                counter++;
+      if (msg.m_notify.interrupts & BIT(bit_no)) {
+        timer_int_handler();
+        counter++;
 
-                if (counter % 60 == 0) {  
-                    seconds++;
-                    timer_print_elapsed_time(); 
-                }
-            }
+        if (counter % 60 == 0) {
+          seconds++;
+          timer_print_elapsed_time();
         }
+      }
     }
+  }
 
-    if (timer_unsubscribe_int() != 0)
-        return 1;
+  if (timer_unsubscribe_int() != 0)
+    return 1;
 
-    return 0;
+  return 0;
 }
-
-
-

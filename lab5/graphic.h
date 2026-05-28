@@ -14,6 +14,3 @@ void (reg86_setter)(reg86_t *reg, uint16_t mode);
 
 
 #endif
-
-
-
