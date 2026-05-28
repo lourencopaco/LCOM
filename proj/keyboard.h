@@ -11,6 +11,10 @@ extern bool scancode_is_two_byte;
 #define ARROW_DOWN_MAKE 0X50
 #define ARROW_LEFT_MAKE 0X4B
 #define ARROW_RIGHT_MAKE 0X4D
+#define KEY_1 0x02
+#define KEY_2 0x03
+#define KEY_3 0X04
+#define KEY_4 0x05
 
 #define KBC_IRQ1 1
 #define KBC_ST_REG 0x64
@@ -36,7 +40,7 @@ extern bool scancode_is_two_byte;
 #define KBC_ENABLE_KBD 0xAE
 
 #define SCANCODE_TWO_BYTE 0xE0
-#define ESC_BREAK_CODE 0x81
+#define ESC_BREAK_CODE 0x01
 
 #define DELAY_US 20000
 #define KBC_MAX_RETRIES 5

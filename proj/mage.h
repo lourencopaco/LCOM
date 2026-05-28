@@ -132,7 +132,7 @@ static xpm_row_t const mage2[] = {
     "   ..............     ........  ",
     "   ..............     ........  "};
 
-static xpm_row_t const HPotion_xpm[] = {
+static xpm_row_t const hpotion_xpm[] = {
     "64 64 6",
     " 	0",
     ".	21",

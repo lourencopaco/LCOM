@@ -3,8 +3,7 @@
 #include <stddef.h>
 
 // needs the typedef xpm_row_t
-#include "cursed.xpm"
-#include "xpm.h"
+// #include "xpm.h"
 
 /** @defgroup xpm xpm
  * @{
