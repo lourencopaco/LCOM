@@ -9,7 +9,6 @@ int my_vbe_set_mode(uint16_t mode);
 int bios_set_text_mode(void);
 int my_vg_exit();
 
-// getters
 unsigned get_hres(void);
 unsigned get_vres(void);
 unsigned get_bytes_per_pixel(void);

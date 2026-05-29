@@ -18,7 +18,7 @@ int my_vbe_set_mode(uint16_t mode) {
     return 1;
   }
 
-  if (r.ax != 0x004f) { // AL=4FH AND AH=00h means sucess
+  if (r.ax != 0x004f) { 
     return 1;
   }
   return 0;
@@ -87,7 +87,6 @@ int my_vg_exit() {
   return 0;
 }
 
-// getters
 unsigned get_hres() { return hres; }
 unsigned get_vres() { return vres; }
 unsigned get_bytes_per_pixel() { return bytes_per_pixel; }

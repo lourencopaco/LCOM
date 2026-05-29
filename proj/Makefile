@@ -1,4 +1,4 @@
-PROG= proj
+PROG=proj
 
 SRCS = main.c \
        square.c \
@@ -7,9 +7,10 @@ SRCS = main.c \
        keyboard.c \
        timer.c \
        utils.c \
-       videoCard.c
+       videoCard.c \
+       player.c
 
-CFLAGS += -pedantic
+CPPFLAGS += -pedantic -D_LCOM_OPTIMIZED_
 
 DPADD += ${LIBLCF}
 LDADD += -llcf

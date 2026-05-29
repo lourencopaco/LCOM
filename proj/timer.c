@@ -5,6 +5,8 @@
 
 #include "i8254.h"
 
+static int hook_id = 0;
+
 int(timer_set_frequency)(uint8_t timer, uint32_t freq) {
   if (timer > 2 || freq == 0)
     return 1;
@@ -43,18 +45,15 @@ int(timer_set_frequency)(uint8_t timer, uint32_t freq) {
 
   return 0;
 }
-// supostamente o erro ao demorar estava nestas duas funções de alguma forma
-static int hook_id = 0;
+
 int(timer_subscribe_int)(uint8_t *bit_no) {
-  if (sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &hook_id) != 0)
+  *bit_no = hook_id; 
+  if (sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &hook_id) != 0) 
     return 1;
-  *bit_no = hook_id;
   return 0;
 }
 
 int(timer_unsubscribe_int)() {
-  /*if (sys_irqrmpolicy(&hook_id) != 0) return 1;
-  return 0;*/
   return (sys_irqrmpolicy(&hook_id));
 }
 

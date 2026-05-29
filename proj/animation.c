@@ -61,17 +61,9 @@ void sprite_update(sprite_t *sp, uint16_t x_limit, uint16_t y_limit) {
 }
 
 int sprite_draw(sprite_t *sp) {
-  uint16_t w = sp->img.width, h = sp->img.height;
-  for (uint16_t row = 0; row < h; row++)
-    for (uint16_t col = 0; col < w; col++) {
-      uint8_t color = sp->pixmap[row * w + col];
-      if (color == 0)
-        continue;
-      if (vg_draw_pixel((uint16_t)(sp->x + col), (uint16_t)(sp->y + row),
-                        color) != 0)
-        return 1;
-    }
-  return 0;
+  if (sp == NULL || sp->pixmap == NULL) return 1; 
+  
+  return vg_draw_xpm(sp->x, sp->y, sp->img, sp->pixmap);
 }
 
 int sprite_erase(sprite_t *sp) {
