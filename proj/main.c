@@ -1,4 +1,5 @@
 #include "animation.h"
+#include "enemy.h"
 #include "graphic.h"
 #include "keyboard.h"
 #include "mage.h"
@@ -43,6 +44,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
                                (SCREEN_H - 32) / 2, 0, 0);
   sprite_draw(sp);
 
+  Enemy *enemy = NULL;
+
   state_t cur_state = STATE_MENU;
   int ipc_status;
   message msg;
@@ -55,8 +58,18 @@ int(proj_main_loop)(int argc, char *argv[]) {
     if (_ENDPOINT_P(msg.m_source) != HARDWARE)
       continue;
 
-    if (msg.m_notify.interrupts & timer_irq)
-      timer_int_handler();
+  if (msg.m_notify.interrupts & timer_irq) {
+    timer_int_handler();
+ 
+    if (cur_state == STATE_GAME && enemy != NULL) {
+      int px = sp->x + sp->img.width  / 2;
+      int py = sp->y + sp->img.height / 2;
+ 
+      sprite_erase(enemy->sprite);
+      update_enemy_tracking(enemy, px, py, SCREEN_W, SCREEN_H);
+      sprite_draw(enemy->sprite);
+    }
+  }
 
     if (msg.m_notify.interrupts & kbd_irq) {
       kbc_ih();
@@ -71,7 +84,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
         cur_state = handle_menu(scancode_byte, was_two_byte, sp);
         break;
       case STATE_GAME:
-        cur_state = handle_game(scancode_byte, was_two_byte, sp);
+        cur_state = handle_game(scancode_byte, was_two_byte, sp, &enemy);
         break;
       case STATE_PAUSE:
         cur_state = handle_pause(scancode_byte, was_two_byte);

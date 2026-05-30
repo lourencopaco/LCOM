@@ -1,4 +1,5 @@
 #include "square.h"
+#include "enemy.h"
 #include "graphic.h"
 #include "keyboard.h"
 #include "mage.h" /* mage1, mage2, mage3 — your three XPMs */
@@ -49,16 +50,21 @@ state_t handle_pause(uint8_t scancode, bool was_two_byte) {
   return STATE_PAUSE;
 }
 
-state_t handle_game(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
+state_t handle_game(uint8_t scancode, bool was_two_byte, sprite_t *sp, Enemy **enemy) {
 
   if (!was_two_byte && scancode == KEY_4)
     return STATE_MENU;
 
   if (!was_two_byte && scancode == ESC_BREAK_CODE)
     return STATE_EXIT;
-  if (!was_two_byte)
-    return STATE_GAME;
 
+  if (scancode == SPAWN_ENEMY_MAKE && *enemy == NULL) {
+    *enemy = create_enemy((xpm_map_t)mage2, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
+    if (*enemy != NULL)
+      sprite_draw((*enemy)->sprite);
+  }
+    return STATE_GAME;
+}
   int16_t nx = sp->x, ny = sp->y;
   switch (scancode) {
   case ARROW_UP_MAKE:

@@ -2,6 +2,8 @@ PROG= proj
 
 SRCS = main.c \
        square.c \
+       player.c \
+       enemy.c \
        graphic.c \
        animation.c \
        keyboard.c \
