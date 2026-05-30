@@ -99,6 +99,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
                                   player->sprite->y + player->sprite->img.height / 2,
                                   SCREEN_W, SCREEN_H);
             sprite_draw(enemy->sprite);
+            if (enemy_collides_with_player(enemy, player->sprite)){ //DANO AQUI 
+              if (timer_counter % 30 == 0){
+                player_take_damage(player, enemy->attack);
+              }
+            }
+            sprite_draw(enemy->sprite);
           }
         }
       }
