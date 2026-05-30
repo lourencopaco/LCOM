@@ -1,17 +1,22 @@
 #include "square.h"
-#include "enemy.h"
 #include "graphic.h"
 #include "keyboard.h"
-#include "mage.h" /* mage1, mage2, mage3 — your three XPMs */
+#include "mage.h"
+#include "player.h"
 #include "state.h"
 
 #define SCREEN_W 1024
 #define SCREEN_H 768
-#define SQ_STEP 8
 
-#define KEY_1_MAKE 0x02
-#define KEY_2_MAKE 0x03
-#define KEY_3_MAKE 0x04
+#define ARROW_UP_BREAK (ARROW_UP_MAKE | 0x80)
+#define ARROW_DOWN_BREAK (ARROW_DOWN_MAKE | 0x80)
+#define ARROW_LEFT_BREAK (ARROW_LEFT_MAKE | 0x80)
+#define ARROW_RIGHT_BREAK (ARROW_RIGHT_MAKE | 0x80)
+
+bool key_up = false;
+bool key_down = false;
+bool key_left = false;
+bool key_right = false;
 
 state_t handle_menu(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
   if (was_two_byte)
@@ -19,20 +24,17 @@ state_t handle_menu(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
   if (scancode == ESC_BREAK_CODE)
     return STATE_EXIT;
 
-  if (scancode == KEY_1_MAKE) {
-    sprite_erase(sp);
+  if (scancode == KEY_1) {
     free(sp->pixmap);
     sp->pixmap = xpm_load((xpm_map_t)mage, XPM_INDEXED, &sp->img);
     sprite_draw(sp);
     return STATE_GAME;
-  } else if (scancode == KEY_2_MAKE) {
-    sprite_erase(sp);
+  } else if (scancode == KEY_2) {
     free(sp->pixmap);
     sp->pixmap = xpm_load((xpm_map_t)mage2, XPM_INDEXED, &sp->img);
     sprite_draw(sp);
     return STATE_GAME;
-  } else if (scancode == KEY_3_MAKE) {
-    sprite_erase(sp);
+  } else if (scancode == KEY_3) {
     free(sp->pixmap);
     sp->pixmap = xpm_load((xpm_map_t)hpotion_xpm, XPM_INDEXED, &sp->img);
     sprite_draw(sp);
@@ -50,49 +52,49 @@ state_t handle_pause(uint8_t scancode, bool was_two_byte) {
   return STATE_PAUSE;
 }
 
-state_t handle_game(uint8_t scancode, bool was_two_byte, sprite_t *sp, Enemy **enemy) {
+state_t handle_game(uint8_t scancode, bool was_two_byte, Player *player) {
+  if (player == NULL)
+    return STATE_EXIT;
 
   if (!was_two_byte && scancode == KEY_4)
     return STATE_MENU;
-
   if (!was_two_byte && scancode == ESC_BREAK_CODE)
     return STATE_EXIT;
 
-  if (scancode == SPAWN_ENEMY_MAKE && *enemy == NULL) {
-    *enemy = create_enemy((xpm_map_t)mage2, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
-    if (*enemy != NULL)
-      sprite_draw((*enemy)->sprite);
+  if (was_two_byte) {
+    switch (scancode) {
+    case ARROW_UP_MAKE:
+      key_up = true;
+      break;
+    case ARROW_UP_BREAK:
+      key_up = false;
+      break;
+    case ARROW_DOWN_MAKE:
+      key_down = true;
+      break;
+    case ARROW_DOWN_BREAK:
+      key_down = false;
+      break;
+    case ARROW_LEFT_MAKE:
+      key_left = true;
+      break;
+    case ARROW_LEFT_BREAK:
+      key_left = false;
+      break;
+    case ARROW_RIGHT_MAKE:
+      key_right = true;
+      break;
+    case ARROW_RIGHT_BREAK:
+      key_right = false;
+      break;
+    default:
+      break;
+    }
   }
-    return STATE_GAME;
-}
-  int16_t nx = sp->x, ny = sp->y;
-  switch (scancode) {
-  case ARROW_UP_MAKE:
-    ny -= SQ_STEP;
-    break;
-  case ARROW_DOWN_MAKE:
-    ny += SQ_STEP;
-    break;
-  case ARROW_LEFT_MAKE:
-    nx -= SQ_STEP;
-    break;
-  case ARROW_RIGHT_MAKE:
-    nx += SQ_STEP;
-    break;
-  default:
-    return STATE_GAME;
-  }
-  if (nx < 0)
-    nx = 0;
-  if (ny < 0)
-    ny = 0;
-  if (nx + sp->img.width > SCREEN_W)
-    nx = SCREEN_W - sp->img.width;
-  if (ny + sp->img.height > SCREEN_H)
-    ny = SCREEN_H - sp->img.height;
-  sprite_erase(sp);
-  sp->x = nx;
-  sp->y = ny;
-  sprite_draw(sp);
+  //
+  // update_player_movement(player, key_up, key_down, key_left, key_right,
+  //                        SCREEN_W, SCREEN_H);
+  // sprite_draw(player->sprite);
+
   return STATE_GAME;
 }

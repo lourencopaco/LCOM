@@ -1,15 +1,15 @@
 PROG= proj
 
 SRCS = main.c \
-       square.c \
-       player.c \
        enemy.c \
+       square.c \
        graphic.c \
        animation.c \
        keyboard.c \
        timer.c \
        utils.c \
-       videoCard.c
+       videoCard.c \
+       player.c
 
 CFLAGS += -pedantic
 
