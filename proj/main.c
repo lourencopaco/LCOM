@@ -1,4 +1,5 @@
 #include "animation.h"
+#include "font.h"
 #include "graphic.h"
 #include "keyboard.h"
 #include "mage.h"
@@ -28,8 +29,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
-  // int selected_char = 1; // Removed since it's no longer used
-  int menu_option = 0; // 0: Start, 1: How to play, 2: Quit
+  int menu_option = 0;
+  int pause_option = 0;
 
   uint8_t timer_bit, kbd_bit;
   if (timer_subscribe_int(&timer_bit) != 0) {
@@ -81,33 +82,33 @@ int(proj_main_loop)(int argc, char *argv[]) {
       vg_clear_buffer();
 
       if (cur_state == STATE_MENU) {
-        // We clear screen to black then draw placeholders for the text since we
-        // have no font
+
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
 
-        // Selector (represents the '>')
-        int selector_y = 400 + menu_option * 50;
-        vg_draw_rectangle(SCREEN_W / 2 - 150, selector_y, 20, 20,
-                          14); // Yellow square as selector
+        int selector_y = 200 + menu_option * 50;
+        vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
 
-        // Placeholder boxes for "Start Game", "How to play", "Quit"
-        vg_draw_rectangle(SCREEN_W / 2 - 100, 400, 200, 20, 1);
-        vg_draw_rectangle(SCREEN_W / 2 - 100, 450, 200, 20, 1);
-        vg_draw_rectangle(SCREEN_W / 2 - 100, 500, 200, 20, 1);
+        vg_draw_text("START GAME", SCREEN_W / 2 - 200, 200, 2, 15);
+        vg_draw_text("HOW TO PLAY", SCREEN_W / 2 - 200, 250, 2, 15);
+        vg_draw_text("QUIT", SCREEN_W / 2 - 200, 300, 2, 15);
       } else if (cur_state == STATE_GAME) {
         update_player_movement(player, key_up, key_down, key_left, key_right,
                                SCREEN_W, SCREEN_H);
         sprite_draw(player->sprite);
       } else if (cur_state == STATE_PAUSE) {
         sprite_draw(player->sprite);
-        vg_draw_rectangle(SCREEN_W / 2 - 100, SCREEN_H / 2 - 50, 200, 100,
-                          1); // Blue-ish in standard indexed palette
+
+        int selector_y = 200 + pause_option * 50;
+        vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
+
+        vg_draw_text("RESUME GAME", SCREEN_W / 2 - 200, 200, 2, 15);
+        vg_draw_text("MAIN MENU", SCREEN_W / 2 - 200, 250, 2, 15);
       } else if (cur_state == STATE_DEFEATED) {
-        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H,
-                          4); // Red-ish in standard indexed palette
+        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 4);
+        vg_draw_text("DEFEATED", SCREEN_W / 2 - 150, 300, 3, 15);
       } else if (cur_state == STATE_VICTORY) {
-        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H,
-                          2); // Green-ish in standard indexed palette
+        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 2);
+        vg_draw_text("VICTORY", SCREEN_W / 2 - 120, 300, 3, 15);
       }
 
       vg_flush();
@@ -136,7 +137,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (menu_option == 0) {
               cur_state = STATE_GAME;
 
-              // Load the default character sprite when game starts
               free(player->sprite->pixmap);
               player->sprite->pixmap =
                   xpm_load((xpm_map_t)mage, XPM_INDEXED, &player->sprite->img);
@@ -158,7 +158,25 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         break;
       case STATE_PAUSE:
-        cur_state = handle_pause(scancode_byte, was_two_byte);
+        if (was_two_byte) {
+          if (scancode_byte == ARROW_UP_MAKE) {
+            if (pause_option > 0)
+              pause_option--;
+          } else if (scancode_byte == ARROW_DOWN_MAKE) {
+            if (pause_option < 1)
+              pause_option++;
+          }
+        } else {
+          if (scancode_byte == ENTER_BREAK_CODE) {
+            if (pause_option == 0) {
+              cur_state = STATE_GAME;
+            } else if (pause_option == 1) {
+              cur_state = STATE_MENU;
+            }
+          } else if (scancode_byte == P_BREAK_CODE) {
+            cur_state = STATE_GAME;
+          }
+        }
         break;
       case STATE_DEFEATED:
         cur_state = handle_defeated(scancode_byte, was_two_byte);

@@ -8,7 +8,8 @@ SRCS = main.c \
        timer.c \
        utils.c \
        videoCard.c \
-			 player.c
+       player.c \
+       font.c
 
 CFLAGS += -pedantic
 
