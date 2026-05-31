@@ -109,6 +109,16 @@ int(proj_main_loop)(int argc, char *argv[]) {
       } else if (cur_state == STATE_VICTORY) {
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 2);
         vg_draw_text("VICTORY", SCREEN_W / 2 - 120, 300, 3, 15);
+      } else if (cur_state == STATE_HOW_TO_PLAY) {
+        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
+
+        vg_draw_text("HOW TO PLAY", 270, 20, 3, 14);
+
+        vg_draw_text("MOVE: ARROW KEYS", 50, 100, 2, 15);
+        vg_draw_text("PAUSE: P", 50, 150, 2, 15);
+
+        vg_draw_text(">", 30, 200, 2, 14);
+        vg_draw_text("MAIN MENU", 50, 200, 2, 15);
       }
 
       vg_flush();
@@ -140,6 +150,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
               free(player->sprite->pixmap);
               player->sprite->pixmap =
                   xpm_load((xpm_map_t)mage, XPM_INDEXED, &player->sprite->img);
+            } else if (menu_option == 1) {
+              cur_state = STATE_HOW_TO_PLAY;
             } else if (menu_option == 2) {
               cur_state = STATE_EXIT;
             }
@@ -189,6 +201,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
         cur_state = handle_victory(scancode_byte, was_two_byte);
         if (cur_state == STATE_MENU) {
           player->hp = player->max_hp;
+        }
+        break;
+      case STATE_HOW_TO_PLAY:
+        // We only have one option, so pressing ENTER selects it.
+        if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE) {
+          cur_state = STATE_MENU;
         }
         break;
       default:

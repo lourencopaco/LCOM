@@ -67,7 +67,7 @@ state_t handle_game(uint8_t scancode, bool was_two_byte, Player *player) {
   if (!was_two_byte && scancode == P_BREAK_CODE)
     return STATE_PAUSE;
   if (!was_two_byte && scancode == ESC_BREAK_CODE)
-    return STATE_EXIT;
+    return STATE_PAUSE;
 
   if (was_two_byte) {
     switch (scancode) {
