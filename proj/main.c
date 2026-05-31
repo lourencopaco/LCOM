@@ -31,6 +31,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
   int menu_option = 0;
   int pause_option = 0;
+  state_t previous_state = STATE_MENU;
 
   uint8_t timer_bit, kbd_bit;
   if (timer_subscribe_int(&timer_bit) != 0) {
@@ -102,7 +103,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
 
         vg_draw_text("RESUME GAME", SCREEN_W / 2 - 200, 200, 2, 15);
-        vg_draw_text("MAIN MENU", SCREEN_W / 2 - 200, 250, 2, 15);
+        vg_draw_text("HOW TO PLAY", SCREEN_W / 2 - 200, 250, 2, 15);
+        vg_draw_text("MAIN MENU", SCREEN_W / 2 - 200, 300, 2, 15);
       } else if (cur_state == STATE_DEFEATED) {
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 4);
         vg_draw_text("DEFEATED", SCREEN_W / 2 - 150, 300, 3, 15);
@@ -118,7 +120,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text("PAUSE: P", 50, 150, 2, 15);
 
         vg_draw_text(">", 30, 200, 2, 14);
-        vg_draw_text("MAIN MENU", 50, 200, 2, 15);
+        if (previous_state == STATE_PAUSE) {
+          vg_draw_text("GO BACK", 50, 200, 2, 15);
+        } else {
+          vg_draw_text("MAIN MENU", 50, 200, 2, 15);
+        }
       }
 
       vg_flush();
@@ -151,6 +157,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
               player->sprite->pixmap =
                   xpm_load((xpm_map_t)mage, XPM_INDEXED, &player->sprite->img);
             } else if (menu_option == 1) {
+              previous_state = STATE_MENU;
               cur_state = STATE_HOW_TO_PLAY;
             } else if (menu_option == 2) {
               cur_state = STATE_EXIT;
@@ -175,7 +182,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (pause_option > 0)
               pause_option--;
           } else if (scancode_byte == ARROW_DOWN_MAKE) {
-            if (pause_option < 1)
+            if (pause_option < 2)
               pause_option++;
           }
         } else {
@@ -183,6 +190,9 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (pause_option == 0) {
               cur_state = STATE_GAME;
             } else if (pause_option == 1) {
+              previous_state = STATE_PAUSE;
+              cur_state = STATE_HOW_TO_PLAY;
+            } else if (pause_option == 2) {
               cur_state = STATE_MENU;
             }
           } else if (scancode_byte == P_BREAK_CODE) {
@@ -206,7 +216,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
       case STATE_HOW_TO_PLAY:
         // We only have one option, so pressing ENTER selects it.
         if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE) {
-          cur_state = STATE_MENU;
+          cur_state = previous_state;
         }
         break;
       default:
