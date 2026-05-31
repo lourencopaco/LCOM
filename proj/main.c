@@ -28,7 +28,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
-  int selected_char = 1;
+  // int selected_char = 1; // Removed since it's no longer used
+  int menu_option = 0; // 0: Start, 1: How to play, 2: Quit
 
   uint8_t timer_bit, kbd_bit;
   if (timer_subscribe_int(&timer_bit) != 0) {
@@ -80,11 +81,33 @@ int(proj_main_loop)(int argc, char *argv[]) {
       vg_clear_buffer();
 
       if (cur_state == STATE_MENU) {
-        sprite_draw(menu_sp);
+        // We clear screen to black then draw placeholders for the text since we
+        // have no font
+        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
+
+        // Selector (represents the '>')
+        int selector_y = 400 + menu_option * 50;
+        vg_draw_rectangle(SCREEN_W / 2 - 150, selector_y, 20, 20,
+                          14); // Yellow square as selector
+
+        // Placeholder boxes for "Start Game", "How to play", "Quit"
+        vg_draw_rectangle(SCREEN_W / 2 - 100, 400, 200, 20, 1);
+        vg_draw_rectangle(SCREEN_W / 2 - 100, 450, 200, 20, 1);
+        vg_draw_rectangle(SCREEN_W / 2 - 100, 500, 200, 20, 1);
       } else if (cur_state == STATE_GAME) {
         update_player_movement(player, key_up, key_down, key_left, key_right,
                                SCREEN_W, SCREEN_H);
         sprite_draw(player->sprite);
+      } else if (cur_state == STATE_PAUSE) {
+        sprite_draw(player->sprite);
+        vg_draw_rectangle(SCREEN_W / 2 - 100, SCREEN_H / 2 - 50, 200, 100,
+                          1); // Blue-ish in standard indexed palette
+      } else if (cur_state == STATE_DEFEATED) {
+        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H,
+                          4); // Red-ish in standard indexed palette
+      } else if (cur_state == STATE_VICTORY) {
+        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H,
+                          2); // Green-ish in standard indexed palette
       }
 
       vg_flush();
@@ -100,26 +123,27 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       switch (cur_state) {
       case STATE_MENU:
-        if (!was_two_byte) {
-          if (scancode_byte == 0x02)
-            selected_char = 1;
-          else if (scancode_byte == 0x03)
-            selected_char = 2;
-          else if (scancode_byte == 0x04)
-            selected_char = 3;
-        }
-        cur_state = handle_menu(scancode_byte, was_two_byte, menu_sp);
-        if (cur_state == STATE_GAME) {
-          free(player->sprite->pixmap);
-          if (selected_char == 1)
-            player->sprite->pixmap =
-                xpm_load((xpm_map_t)mage, XPM_INDEXED, &player->sprite->img);
-          else if (selected_char == 2)
-            player->sprite->pixmap =
-                xpm_load((xpm_map_t)mage2, XPM_INDEXED, &player->sprite->img);
-          else if (selected_char == 3)
-            player->sprite->pixmap = xpm_load(
-                (xpm_map_t)hpotion_xpm, XPM_INDEXED, &player->sprite->img);
+        if (was_two_byte) {
+          if (scancode_byte == ARROW_UP_MAKE) {
+            if (menu_option > 0)
+              menu_option--;
+          } else if (scancode_byte == ARROW_DOWN_MAKE) {
+            if (menu_option < 2)
+              menu_option++;
+          }
+        } else {
+          if (scancode_byte == ENTER_BREAK_CODE) {
+            if (menu_option == 0) {
+              cur_state = STATE_GAME;
+
+              // Load the default character sprite when game starts
+              free(player->sprite->pixmap);
+              player->sprite->pixmap =
+                  xpm_load((xpm_map_t)mage, XPM_INDEXED, &player->sprite->img);
+            } else if (menu_option == 2) {
+              cur_state = STATE_EXIT;
+            }
+          }
         }
         break;
 
@@ -136,12 +160,25 @@ int(proj_main_loop)(int argc, char *argv[]) {
       case STATE_PAUSE:
         cur_state = handle_pause(scancode_byte, was_two_byte);
         break;
+      case STATE_DEFEATED:
+        cur_state = handle_defeated(scancode_byte, was_two_byte);
+        if (cur_state == STATE_MENU) {
+          player->hp = player->max_hp; // Reset health when going to menu to
+                                       // avoid instant death again
+        }
+        break;
+      case STATE_VICTORY:
+        cur_state = handle_victory(scancode_byte, was_two_byte);
+        if (cur_state == STATE_MENU) {
+          player->hp = player->max_hp;
+        }
+        break;
       default:
         break;
       }
 
       if (cur_state == STATE_GAME && player_is_dead(player))
-        cur_state = STATE_MENU;
+        cur_state = STATE_DEFEATED;
     }
   }
 
