@@ -26,7 +26,7 @@ state_t handle_menu(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
 
   if (scancode == ENTER_BREAK_CODE) {
     free(sp->pixmap);
-    sp->pixmap = xpm_load((xpm_map_t)mage, XPM_INDEXED, &sp->img);
+    sp->pixmap = xpm_load((xpm_map_t)mage2, XPM_INDEXED, &sp->img);
     sprite_draw(sp);
     return STATE_GAME;
   }
@@ -45,9 +45,7 @@ state_t handle_pause(uint8_t scancode, bool was_two_byte) {
 state_t handle_defeated(uint8_t scancode, bool was_two_byte) {
   if (was_two_byte)
     return STATE_DEFEATED;
-  if (scancode == ENTER_BREAK_CODE)
-    return STATE_MENU;
-  return STATE_DEFEATED;
+  return STATE_MENU;
 }
 
 state_t handle_victory(uint8_t scancode, bool was_two_byte) {

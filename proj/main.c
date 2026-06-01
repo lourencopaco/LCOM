@@ -1,4 +1,6 @@
 #include "animation.h"
+#include "bad_apple.h"
+#include "enemy.h"
 #include "font.h"
 #include "graphic.h"
 #include "keyboard.h"
@@ -8,6 +10,9 @@
 #include "state.h"
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
+
+static int ba_tick = 0;
+#define BA_EVERY (60 / 24)
 
 extern int timer_counter;
 
@@ -28,6 +33,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
   if (vg_init(0x105) != 0) {
     return 1;
   }
+  if (!ba_open()) {
+    vg_exit();
+    return 1;
+  }
+
+  ba_next_frame();
 
   int menu_option = 0;
   int pause_option = 0;
@@ -45,8 +56,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
   uint8_t timer_irq = BIT(timer_bit);
   uint8_t kbd_irq = BIT(kbd_bit);
-
-  sprite_t *menu_sp = sprite_create((xpm_map_t)mage, (SCREEN_W - 32) / 2,
+  //----------------Declaration of objects---
+  sprite_t *menu_sp = sprite_create((xpm_map_t)mage2, (SCREEN_W - 32) / 2,
                                     (SCREEN_H - 32) / 2, 0, 0);
   if (menu_sp == NULL) {
     kbd_unsubscribe_int();
@@ -56,7 +67,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
 
   Player *player =
-      create_player((xpm_map_t)mage, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
+      create_player((xpm_map_t)mage2, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
   if (player == NULL) {
     sprite_destroy(menu_sp);
     kbd_unsubscribe_int();
@@ -65,6 +76,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
+  Enemy *enemy = create_enemy((xpm_map_t)mage2, 100, 100);
+  if (enemy == NULL) {
+    destroy_player(player);
+    sprite_destroy(menu_sp);
+    kbd_unsubscribe_int();
+    timer_unsubscribe_int();
+    vg_exit();
+    return 1;
+  }
+
+  //--------------------------------------
   state_t cur_state = STATE_MENU;
   int ipc_status;
   message msg;
@@ -84,7 +106,21 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       if (cur_state == STATE_MENU) {
 
-        vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
+        // vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
+        // in STATE_MENU timer block
+        // Before the loop, load the first frame once:
+
+        // Then in the timer block, replace the ba_tick section with:
+        ba_tick++;
+        if (ba_tick >= BA_EVERY) {
+          ba_tick = 0;
+          if (!ba_next_frame()) {
+            ba_close();
+            ba_open();       // restart from beginning only when the file ends
+            ba_next_frame(); // load first frame of the restart
+          }
+        }
+        ba_draw(0, 0);
 
         int selector_y = 200 + menu_option * 50;
         vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
@@ -95,7 +131,15 @@ int(proj_main_loop)(int argc, char *argv[]) {
       } else if (cur_state == STATE_GAME) {
         update_player_movement(player, key_up, key_down, key_left, key_right,
                                SCREEN_W, SCREEN_H);
+        update_enemy_movement(
+            enemy, player->sprite->x + player->sprite->img.width / 2,
+            player->sprite->y + player->sprite->img.height / 2, SCREEN_W,
+            SCREEN_H);
         sprite_draw(player->sprite);
+        sprite_draw(enemy->sprite);
+        if (enemy_collides_with_player(enemy, player->sprite)) {
+          player_take_damage(player, enemy->attack);
+        }
       } else if (cur_state == STATE_PAUSE) {
         sprite_draw(player->sprite);
 
@@ -155,7 +199,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
               free(player->sprite->pixmap);
               player->sprite->pixmap =
-                  xpm_load((xpm_map_t)mage, XPM_INDEXED, &player->sprite->img);
+                  xpm_load((xpm_map_t)mage2, XPM_INDEXED, &player->sprite->img);
             } else if (menu_option == 1) {
               previous_state = STATE_MENU;
               cur_state = STATE_HOW_TO_PLAY;
@@ -214,7 +258,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
         }
         break;
       case STATE_HOW_TO_PLAY:
-        // We only have one option, so pressing ENTER selects it.
         if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE) {
           cur_state = previous_state;
         }
@@ -223,15 +266,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
         break;
       }
 
-      if (cur_state == STATE_GAME && player_is_dead(player))
+      if (cur_state == STATE_GAME && player_is_dead(player)) {
         cur_state = STATE_DEFEATED;
+      }
     }
   }
-
   destroy_player(player);
+  destroy_enemy(enemy);
   sprite_destroy(menu_sp);
   kbd_unsubscribe_int();
   timer_unsubscribe_int();
+  ba_close();
   vg_exit();
   return 0;
 }

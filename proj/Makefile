@@ -9,6 +9,8 @@ SRCS = main.c \
        utils.c \
        videoCard.c \
        player.c \
+			 enemy.c \
+			 bad_apple.c \
        font.c
 
 CFLAGS += -pedantic
