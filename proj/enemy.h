@@ -6,6 +6,7 @@
 #include "animation.h"
 
 #define SPAWN_ENEMY_MAKE  0x12   // make code da tecla 'E'
+#define MAX_ENEMIES 16
 
 typedef struct {
     sprite_t *sprite;
