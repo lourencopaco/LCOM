@@ -58,7 +58,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t kbd_irq   = BIT(kbd_bit);
 
   /* ---- Objects ---- */
-  Player *player = create_player((xpm_map_t)mage2,
+  Player *player = create_player((xpm_map_t)mage_f0,
                                  (SCREEN_W - 32) / 2,
                                  (SCREEN_H - 32) / 2);
   if (player == NULL) {
@@ -164,8 +164,9 @@ int(proj_main_loop)(int argc, char *argv[]) {
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
           sprite_draw(enemies[ei]->sprite);
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
-            if (timer_counter % 30 == 0)
-              player_take_damage(player, enemies[ei]->attack);
+            int ecx = enemies[ei]->sprite->x + enemies[ei]->sprite->img.width  / 2;
+            int ecy = enemies[ei]->sprite->y + enemies[ei]->sprite->img.height / 2;
+            player_take_damage_from(player, enemies[ei]->attack, ecx, ecy);
           }
         }
 
@@ -206,9 +207,9 @@ int(proj_main_loop)(int argc, char *argv[]) {
       } else if (cur_state == STATE_DEFEATED) {
 
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 4);
-        vg_draw_text("DEFEATED",           SCREEN_W / 2 - 150, 280, 3, 15);
-        vg_draw_text("PRESS ANY KEY",      SCREEN_W / 2 - 160, 360, 2, 15);
-        vg_draw_text("TO RETURN TO MENU",  SCREEN_W / 2 - 200, 400, 2, 15);
+        vg_draw_text("DEFEATED",          SCREEN_W / 2 - 150, 280, 3, 15);
+        vg_draw_text("PRESS ANY KEY",     SCREEN_W / 2 - 160, 360, 2, 15);
+        vg_draw_text("TO RETURN TO MENU", SCREEN_W / 2 - 200, 400, 2, 15);
 
       } else if (cur_state == STATE_VICTORY) {
 
@@ -218,9 +219,9 @@ int(proj_main_loop)(int argc, char *argv[]) {
       } else if (cur_state == STATE_HOW_TO_PLAY) {
 
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
-        vg_draw_text("HOW TO PLAY",     270, 20,  3, 14);
-        vg_draw_text("MOVE: ARROW KEYS", 50, 100, 2, 15);
-        vg_draw_text("PAUSE: P OR ESC",  50, 150, 2, 15);
+        vg_draw_text("HOW TO PLAY",      270, 20,  3, 14);
+        vg_draw_text("MOVE: ARROW KEYS",  50, 100, 2, 15);
+        vg_draw_text("PAUSE: P OR ESC",   50, 150, 2, 15);
         vg_draw_text(">", 30, 200, 2, 14);
         if (previous_state == STATE_PAUSE)
           vg_draw_text("GO BACK",   50, 200, 2, 15);
@@ -244,7 +245,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       case STATE_MENU:
         if (was_two_byte) {
-          if (scancode_byte == ARROW_UP_MAKE)   { if (menu_option > 0) menu_option--; }
+          if (scancode_byte == ARROW_UP_MAKE)        { if (menu_option > 0) menu_option--; }
           else if (scancode_byte == ARROW_DOWN_MAKE) { if (menu_option < 2) menu_option++; }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           if (menu_option == 0) {
@@ -263,7 +264,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
         cur_state = handle_game(scancode_byte, was_two_byte, player);
         if (!was_two_byte) {
           if (scancode_byte == 0x26) player_gain_xp(player, 50);
-          if (scancode_byte == 0x25) player_take_damage(player, 20);
+          if (scancode_byte == 0x25)
+            player_take_damage_from(player, 20, player->sprite->x, player->sprite->y);
         }
         break;
 
@@ -282,6 +284,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       case STATE_DEFEATED:
         cur_state = handle_defeated(scancode_byte, was_two_byte);
+        if (cur_state == STATE_MENU)
+          player->hp = player->max_hp;
         break;
 
       case STATE_VICTORY:
@@ -302,7 +306,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
     }
   }
 
-  /* ---- Cleanup ---- */
+  
   for (int wi = 0; wi < weapon_count; wi++)
     missile_weapon_destroy(weapons[wi]);
   destroy_player(player);

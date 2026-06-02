@@ -26,7 +26,7 @@ state_t handle_menu(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
 
   if (scancode == ENTER_BREAK_CODE) {
     free(sp->pixmap);
-    sp->pixmap = xpm_load((xpm_map_t)mage2, XPM_INDEXED, &sp->img);
+    sp->pixmap = xpm_load((xpm_map_t)mage_f0, XPM_INDEXED, &sp->img);
     sprite_draw(sp);
     return STATE_GAME;
   }
