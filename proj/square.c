@@ -1,7 +1,7 @@
 #include "square.h"
+#include "assets/mage.h"
 #include "graphic.h"
 #include "keyboard.h"
-#include "mage.h"
 #include "player.h"
 #include "state.h"
 
@@ -24,19 +24,9 @@ state_t handle_menu(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
   if (scancode == ESC_BREAK_CODE)
     return STATE_EXIT;
 
-  if (scancode == KEY_1) {
-    free(sp->pixmap);
-    sp->pixmap = xpm_load((xpm_map_t)mage, XPM_INDEXED, &sp->img);
-    sprite_draw(sp);
-    return STATE_GAME;
-  } else if (scancode == KEY_2) {
+  if (scancode == ENTER_BREAK_CODE) {
     free(sp->pixmap);
     sp->pixmap = xpm_load((xpm_map_t)mage2, XPM_INDEXED, &sp->img);
-    sprite_draw(sp);
-    return STATE_GAME;
-  } else if (scancode == KEY_3) {
-    free(sp->pixmap);
-    sp->pixmap = xpm_load((xpm_map_t)hpotion_xpm, XPM_INDEXED, &sp->img);
     sprite_draw(sp);
     return STATE_GAME;
   }
@@ -47,9 +37,23 @@ state_t handle_menu(uint8_t scancode, bool was_two_byte, sprite_t *sp) {
 state_t handle_pause(uint8_t scancode, bool was_two_byte) {
   if (was_two_byte)
     return STATE_PAUSE;
-  if (scancode == ESC_BREAK_CODE)
-    return STATE_MENU;
+  if (scancode == P_BREAK_CODE)
+    return STATE_GAME;
   return STATE_PAUSE;
+}
+
+state_t handle_defeated(uint8_t scancode, bool was_two_byte) {
+  if (was_two_byte)
+    return STATE_DEFEATED;
+  return STATE_MENU;
+}
+
+state_t handle_victory(uint8_t scancode, bool was_two_byte) {
+  if (was_two_byte)
+    return STATE_VICTORY;
+  if (scancode == ENTER_BREAK_CODE)
+    return STATE_MENU;
+  return STATE_VICTORY;
 }
 
 state_t handle_game(uint8_t scancode, bool was_two_byte, Player *player) {
@@ -58,8 +62,10 @@ state_t handle_game(uint8_t scancode, bool was_two_byte, Player *player) {
 
   if (!was_two_byte && scancode == KEY_4)
     return STATE_MENU;
+  if (!was_two_byte && scancode == P_BREAK_CODE)
+    return STATE_PAUSE;
   if (!was_two_byte && scancode == ESC_BREAK_CODE)
-    return STATE_EXIT;
+    return STATE_PAUSE;
 
   if (was_two_byte) {
     switch (scancode) {

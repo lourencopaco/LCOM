@@ -41,6 +41,9 @@ extern bool scancode_is_two_byte;
 
 #define SCANCODE_TWO_BYTE 0xE0
 #define ESC_BREAK_CODE 0x01
+#define ENTER_BREAK_CODE 0x1C
+#define P_BREAK_CODE 0x99
+#define P_MAKE_CODE 0x19
 
 #define DELAY_US 20000
 #define KBC_MAX_RETRIES 5
