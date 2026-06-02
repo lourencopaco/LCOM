@@ -60,7 +60,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t timer_irq = BIT(timer_bit);
   uint8_t kbd_irq = BIT(kbd_bit);
   //----------------Declaration of objects---
-  sprite_t *menu_sp = sprite_create((xpm_map_t)mage2, (SCREEN_W - 32) / 2,
+  sprite_t *menu_sp = sprite_create((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2,
                                     (SCREEN_H - 32) / 2, 0, 0);
   if (menu_sp == NULL) {
     kbd_unsubscribe_int();
@@ -70,7 +70,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
 
   Player *player =
-      create_player((xpm_map_t)mage2, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
+      create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
   if (player == NULL) {
     sprite_destroy(menu_sp);
     kbd_unsubscribe_int();
@@ -79,7 +79,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
-  Enemy *enemy = create_enemy((xpm_map_t)mage2, 100, 100);
+  Enemy *enemy = create_enemy((xpm_map_t)mage_f0, 100, 100);
   if (enemy == NULL) {
     destroy_player(player);
     sprite_destroy(menu_sp);
@@ -215,9 +215,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
             if (menu_option == 0) {
               cur_state = STATE_GAME;
 
-              free(player->sprite->pixmap);
-              player->sprite->pixmap =
-                  xpm_load((xpm_map_t)mage2, XPM_INDEXED, &player->sprite->img);
+              
             } else if (menu_option == 1) {
               previous_state = STATE_MENU;
               cur_state = STATE_HOW_TO_PLAY;
@@ -265,8 +263,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
       case STATE_DEFEATED:
         cur_state = handle_defeated(scancode_byte, was_two_byte);
         if (cur_state == STATE_MENU) {
-          player->hp = player->max_hp; // Reset health when going to menu to
-                                       // avoid instant death again
+          player->hp = player->max_hp; 
         }
         break;
       case STATE_VICTORY:
