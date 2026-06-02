@@ -1,13 +1,16 @@
 #include "animation.h"
+#include "assets/attacks.h"
+#include "assets/mage.h"
 #include "bad_apple.h"
 #include "enemy.h"
 #include "font.h"
 #include "graphic.h"
 #include "keyboard.h"
-#include "mage.h"
 #include "player.h"
 #include "square.h"
 #include "state.h"
+#include "weapon.h"
+#include "weaponMissile.h"
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 
@@ -86,6 +89,16 @@ int(proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
 
+  Weapon *weapons[MAX_WEAPONS];
+  int weapon_count = 0;
+  memset(weapons, 0, sizeof(weapons));
+
+  weapons[weapon_count] = missile_weapon_create();
+  if (weapons[weapon_count] == NULL) {
+    return 1;
+  }
+  weapon_count++;
+
   //--------------------------------------
   state_t cur_state = STATE_MENU;
   int ipc_status;
@@ -137,9 +150,14 @@ int(proj_main_loop)(int argc, char *argv[]) {
             SCREEN_H);
         sprite_draw(player->sprite);
         sprite_draw(enemy->sprite);
+        for (int wi = 0; wi < weapon_count; wi++) {
+          weapon_update(weapons[wi], player, &enemy, 1, SCREEN_W, SCREEN_H);
+          weapon_draw(weapons[wi]);
+        }
         if (enemy_collides_with_player(enemy, player->sprite)) {
           player_take_damage(player, enemy->attack);
         }
+
       } else if (cur_state == STATE_PAUSE) {
         sprite_draw(player->sprite);
 
@@ -271,6 +289,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
       }
     }
   }
+  for (int wi = 0; wi < weapon_count; wi++)
+    missile_weapon_destroy(weapons[wi]);
   destroy_player(player);
   destroy_enemy(enemy);
   sprite_destroy(menu_sp);

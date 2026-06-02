@@ -99,32 +99,33 @@ static const uint8_t font8x8[95][8] = {
     {0x38, 0x6C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
 };
 
-
-int vg_draw_char(char c, uint16_t x, uint16_t y, uint8_t scale, uint32_t color) {
-    if (c < 32 || c > 126) return 1; // Out of bounds
-    uint8_t index = c - 32;
-    for (int i = 0; i < 8; i++) {
-        uint8_t row = font8x8[index][i];
-        for (int j = 0; j < 8; j++) {
-            if (row & (1 << (7 - j))) {
-                // Draw a block of scale x scale
-                for (int sx = 0; sx < scale; sx++) {
-                    for (int sy = 0; sy < scale; sy++) {
-                        vg_draw_pixel(x + j * scale + sx, y + i * scale + sy, color);
-                    }
-                }
-            }
+int vg_draw_char(char c, uint16_t x, uint16_t y, uint8_t scale,
+                 uint32_t color) {
+  if (c < 32 || c > 126)
+    return 1;
+  uint8_t index = c - 32;
+  for (int i = 0; i < 8; i++) {
+    uint8_t row = font8x8[index][i];
+    for (int j = 0; j < 8; j++) {
+      if (row & (1 << (7 - j))) {
+        for (int sx = 0; sx < scale; sx++) {
+          for (int sy = 0; sy < scale; sy++) {
+            vg_draw_pixel(x + j * scale + sx, y + i * scale + sy, color);
+          }
         }
+      }
     }
-    return 0;
+  }
+  return 0;
 }
 
-int vg_draw_text(const char *str, uint16_t x, uint16_t y, uint8_t scale, uint32_t color) {
-    int cur_x = x;
-    while (*str) {
-        vg_draw_char(*str, cur_x, y, scale, color);
-        cur_x += 8 * scale; // Move to the right by character width
-        str++;
-    }
-    return 0;
+int vg_draw_text(const char *str, uint16_t x, uint16_t y, uint8_t scale,
+                 uint32_t color) {
+  int cur_x = x;
+  while (*str) {
+    vg_draw_char(*str, cur_x, y, scale, color);
+    cur_x += 8 * scale;
+    str++;
+  }
+  return 0;
 }

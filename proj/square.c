@@ -1,7 +1,7 @@
 #include "square.h"
+#include "assets/mage.h"
 #include "graphic.h"
 #include "keyboard.h"
-#include "mage.h"
 #include "player.h"
 #include "state.h"
 

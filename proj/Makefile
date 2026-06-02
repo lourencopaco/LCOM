@@ -11,6 +11,7 @@ SRCS = main.c \
        player.c \
 			 enemy.c \
 			 bad_apple.c \
+			 weaponMissile.c  \
        font.c
 
 CFLAGS += -pedantic
