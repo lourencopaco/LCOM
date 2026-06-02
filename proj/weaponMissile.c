@@ -49,7 +49,6 @@ static bool target_alive(Enemy **enemies, int count, int idx) {
 
 static void fire_at(MissileData *md, int origin_x, int origin_y,
                     Enemy **enemies, int count, int target_idx) {
-
   if (target_idx < 0)
     return;
 
@@ -72,7 +71,8 @@ static void fire_at(MissileData *md, int origin_x, int origin_y,
   int d = isqrt(dx * dx + dy * dy);
   if (d == 0)
     d = 1;
-  p->lifeTime = 180;
+
+  p->lifeTime = 60;
   p->vx = (int16_t)(dx * md->speed) / d;
   p->vy = (int16_t)(dy * md->speed) / d;
   p->x = (int16_t)origin_x;
@@ -105,7 +105,6 @@ static void steer(Projectile *p, Enemy **enemies, int count) {
   int d = isqrt(dx * dx + dy * dy);
   if (d == 0)
     return;
-
   int speed = isqrt((int)p->vx * (int)p->vx + (int)p->vy * (int)p->vy);
   if (speed == 0)
     speed = 1;
@@ -145,14 +144,15 @@ static void missile_update(Weapon *w, Player *player, Enemy **enemies,
     if (!p->active)
       continue;
 
-    steer(p, enemies, count);
-
-    p->x += (int16_t)(p->vx / 10);
-    p->y += (int16_t)(p->vy / 10);
     if (--p->lifeTime <= 0) {
       p->active = false;
       continue;
     }
+
+    steer(p, enemies, count);
+
+    p->x += (int16_t)(p->vx / 10);
+    p->y += (int16_t)(p->vy / 10);
 
     if (p->x < 0 || p->y < 0 || p->x >= sw || p->y >= sh) {
       p->active = false;
@@ -198,7 +198,7 @@ static void missile_upgrade(Weapon *w) {
     return;
   switch (w->level) {
   case 2:
-    md->cooldown_max = 45;
+    md->cooldown_max = 10;
     break;
   case 3:
     md->turn_rate += 2;
@@ -229,9 +229,9 @@ Weapon *missile_weapon_create(void) {
   }
   memset(md, 0, sizeof(*md));
   md->sprite_template = sprite_create((xpm_map_t)blackHole, 0, 0, 0, 0);
-  md->cooldown_max = 60;
-  md->cooldown_cur = 60;
-  md->speed = 30;
+  md->cooldown_max = 100;
+  md->cooldown_cur = 100;
+  md->speed = 100;
   md->size = 2;
   md->num_per_shot = 1;
   md->turn_rate = 3;

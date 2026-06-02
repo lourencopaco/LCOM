@@ -58,7 +58,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t kbd_irq   = BIT(kbd_bit);
 
   /* ---- Objects ---- */
-  Player *player = create_player((xpm_map_t)mage_f0,
+  Player *player = create_player((xpm_map_t)mage2,
                                  (SCREEN_W - 32) / 2,
                                  (SCREEN_H - 32) / 2);
   if (player == NULL) {
@@ -306,7 +306,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
     }
   }
 
-  
+  /* ---- Cleanup ---- */
   for (int wi = 0; wi < weapon_count; wi++)
     missile_weapon_destroy(weapons[wi]);
   destroy_player(player);
