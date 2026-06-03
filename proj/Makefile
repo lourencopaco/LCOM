@@ -10,10 +10,10 @@ SRCS = main.c \
        utils.c \
        videoCard.c \
        player.c \
-			 enemy.c \
 			 bad_apple.c \
 			 weaponMissile.c  \
-       font.c
+       font.c \
+       spawner.c
 
 CFLAGS += -pedantic
 
