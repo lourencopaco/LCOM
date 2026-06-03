@@ -142,19 +142,22 @@ void update_player_movement(Player *p, bool up, bool down, bool left,
   update_player_animation(p);
 }
 
-void player_gain_xp(Player *p, int amount) {
+bool player_gain_xp(Player *p, int amount) {
   if (p == NULL)
-    return;
+    return false;
   p->xp += amount;
+  bool leveled = false;
   while (p->xp >= p->xp_to_next_level) {
     p->xp -= p->xp_to_next_level;
     player_level_up(p);
+    leveled = true;
   }
+  return leveled;
 }
 
-void player_level_up(Player *p) {
+bool player_level_up(Player *p) {
   if (p == NULL)
-    return;
+    return false;
   p->level++;
   p->xp_to_next_level = (int)(p->xp_to_next_level * 1.5);
   p->max_hp += 15;
@@ -162,7 +165,7 @@ void player_level_up(Player *p) {
   p->magic_power += 4;
   if (p->level % 2 == 0 && p->speed < 12)
     p->speed += 5;
-  printf("Mago Level %d", p->level);
+  return true;
 }
 
 void player_take_damage_from(Player *p, int damage, int enemy_cx,

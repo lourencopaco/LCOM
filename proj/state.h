@@ -8,8 +8,9 @@ typedef enum {
   STATE_PAUSE,
   STATE_DEFEATED,
   STATE_VICTORY,
+  STATE_LEVEL_UP,
   STATE_HOW_TO_PLAY,
-  STATE_EXIT
+  STATE_EXIT,
 } state_t;
 
 #endif

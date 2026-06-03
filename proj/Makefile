@@ -16,6 +16,8 @@ SRCS = main.c \
        font.c \
        spawner.c \
        mouse.c
+	levelUp.c
+       
 
 CFLAGS += -pedantic
 

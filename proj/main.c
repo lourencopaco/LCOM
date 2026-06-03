@@ -6,6 +6,7 @@
 #include "font.h"
 #include "graphic.h"
 #include "keyboard.h"
+#include "levelUp.h"
 #include "player.h"
 #include "spawner.h"
 #include "square.h"
@@ -21,6 +22,8 @@ static int ba_tick = 0;
 #define BA_EVERY (60 / 24)
 
 extern int timer_counter;
+LevelUpState lu_state;
+int lu_cursor = 0;
 
 int main(int argc, char *argv[]) {
   lcf_set_language("EN-US");
@@ -91,7 +94,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t kbd_irq = BIT(kbd_bit);
   uint8_t mouse_irq = BIT(mouse_bit);
 
+<<<<<<< HEAD
   Player *player = create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
+=======
+  Player *player = create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2,
+                                 (SCREEN_H - 32) / 2);
+>>>>>>> 5d2887d (merge)
   if (player == NULL) {
     mouse_disable_data_reporting();
     mouse_unsubscribe_int();
@@ -165,14 +173,22 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
         }
         ba_draw(0, 0);
-
         int selector_y = 200 + menu_option * 50;
         vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
         vg_draw_text("START GAME", SCREEN_W / 2 - 200, 200, 2, 15);
         vg_draw_text("HOW TO PLAY", SCREEN_W / 2 - 200, 250, 2, 15);
         vg_draw_text("QUIT", SCREEN_W / 2 - 200, 300, 2, 15);
 
+      } else if (cur_state == STATE_LEVEL_UP) {
+
+        sprite_draw_scaled(player->sprite, 40, 40);
+        levelup_draw(&lu_state, lu_cursor);
+
       } else if (cur_state == STATE_GAME) {
+<<<<<<< HEAD
+=======
+
+>>>>>>> 5d2887d (merge)
         game_ticks++;
         if (game_ticks % SPAWN_ACCEL_EVERY == 0) {
           spawn_interval -= SPAWN_ACCEL_STEP;
@@ -189,6 +205,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           try_spawn_enemy(enemies, &enemy_count);
         }
 
+<<<<<<< HEAD
         bool up = key_up;
         bool down = key_down;
         bool left = key_left;
@@ -215,6 +232,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
         }
 
         update_player_movement(player, up, down, left, right, SCREEN_W, SCREEN_H);
+=======
+        update_player_movement(player, key_up, key_down, key_left, key_right,
+                               SCREEN_W, SCREEN_H);
+>>>>>>> 5d2887d (merge)
         sprite_draw_scaled(player->sprite, 40, 40);
 
         int px = player->sprite->x + player->sprite->display_w / 2;
@@ -223,7 +244,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
         for (int ei = 0; ei < enemy_count; ei++) {
           if (enemies[ei] == NULL) continue;
           if (enemy_is_dead(enemies[ei])) {
-            player_gain_xp(player, enemies[ei]->xp_reward);
+            if (player_gain_xp(player, enemies[ei]->xp_reward)) {
+              levelup_generate_offers(&lu_state, weapons, weapon_count);
+              cur_state = STATE_LEVEL_UP;
+            }
             destroy_enemy(enemies[ei]);
             enemies[ei] = NULL;
             try_spawn_enemy(enemies, &enemy_count);
@@ -353,7 +377,28 @@ int(proj_main_loop)(int argc, char *argv[]) {
         break;
 
       case STATE_HOW_TO_PLAY:
+<<<<<<< HEAD
         if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE) cur_state = previous_state;
+=======
+        if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE)
+          cur_state = previous_state;
+        break;
+
+      case STATE_LEVEL_UP:
+        if (was_two_byte) {
+          if (scancode_byte == ARROW_UP_MAKE && lu_cursor > 0)
+            lu_cursor--;
+          else if (scancode_byte == ARROW_DOWN_MAKE && lu_cursor < 1)
+            lu_cursor++;
+        } else if (scancode_byte == ENTER_BREAK_CODE) {
+          levelup_apply(&lu_state, lu_cursor, weapons, &weapon_count, player);
+          lu_cursor = 0;
+          cur_state = STATE_GAME;
+        }
+        break;
+
+      default:
+>>>>>>> 5d2887d (merge)
         break;
       default: break;
       }
