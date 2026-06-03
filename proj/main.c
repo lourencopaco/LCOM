@@ -13,6 +13,7 @@
 #include "weapon.h"
 #include "weaponAura.h"
 #include "weaponMissile.h"
+#include "mouse.h" 
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 
@@ -45,7 +46,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
   int pause_option = 0;
   state_t previous_state = STATE_MENU;
 
-  uint8_t timer_bit, kbd_bit;
+  int mouse_x = SCREEN_W / 2;
+  int mouse_y = SCREEN_H / 2;
+
+  int target_x = mouse_x;
+  int target_y = mouse_y;
+  bool is_moving_to_target = false;
+  bool prev_lb = false;
+  int click_cooldown = 0;
+
+  uint8_t timer_bit, kbd_bit, mouse_bit;
+  
   if (timer_subscribe_int(&timer_bit) != 0) {
     vg_exit();
     return 1;
@@ -55,13 +66,35 @@ int(proj_main_loop)(int argc, char *argv[]) {
     vg_exit();
     return 1;
   }
+  if (mouse_subscribe_int(&mouse_bit) != 0) {
+    kbd_unsubscribe_int();
+    timer_unsubscribe_int();
+    vg_exit();
+    return 1;
+  }
+  if (mouse_enable_data_reporting_custom() != 0) {
+    mouse_unsubscribe_int();
+    kbd_unsubscribe_int();
+    timer_unsubscribe_int();
+    vg_exit();
+    return 1;
+  }
+
+  uint8_t garbage;
+  uint8_t status_flush;
+  while (util_sys_inb(KBC_ST_REG, &status_flush) == 0 && (status_flush & KBC_OBF)) {
+    util_sys_inb(KBC_OUT_BUF, &garbage);
+    tickdelay(micros_to_ticks(DELAY_US));
+  }
+
   uint8_t timer_irq = BIT(timer_bit);
   uint8_t kbd_irq = BIT(kbd_bit);
+  uint8_t mouse_irq = BIT(mouse_bit);
 
-  /* ---- Objects ---- */
-  Player *player = create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2,
-                                 (SCREEN_H - 32) / 2);
+  Player *player = create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2, (SCREEN_H - 32) / 2);
   if (player == NULL) {
+    mouse_disable_data_reporting();
+    mouse_unsubscribe_int();
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
     vg_exit();
@@ -79,6 +112,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   weapons[weapon_count] = missile_weapon_create();
   if (weapons[weapon_count] == NULL) {
     destroy_player(player);
+    mouse_disable_data_reporting();
+    mouse_unsubscribe_int();
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
     vg_exit();
@@ -90,6 +125,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   if (weapons[weapon_count] == NULL) {
     missile_weapon_destroy(weapons[0]);
     destroy_player(player);
+    mouse_disable_data_reporting();
+    mouse_unsubscribe_int();
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
     vg_exit();
@@ -97,7 +134,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
   weapon_count++;
 
-  /* ---- Main loop ---- */
   state_t cur_state = STATE_MENU;
   int ipc_status;
   message msg;
@@ -110,13 +146,15 @@ int(proj_main_loop)(int argc, char *argv[]) {
     if (_ENDPOINT_P(msg.m_source) != HARDWARE)
       continue;
 
-    /* ---- Timer interrupt ---- */
     if (msg.m_notify.interrupts & timer_irq) {
+      if (click_cooldown > 0) {
+          click_cooldown--;
+      }
+
       timer_int_handler();
       vg_clear_buffer();
 
       if (cur_state == STATE_MENU) {
-
         ba_tick++;
         if (ba_tick >= BA_EVERY) {
           ba_tick = 0;
@@ -135,38 +173,55 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text("QUIT", SCREEN_W / 2 - 200, 300, 2, 15);
 
       } else if (cur_state == STATE_GAME) {
-
-        /* Difficulty scaling */
         game_ticks++;
         if (game_ticks % SPAWN_ACCEL_EVERY == 0) {
           spawn_interval -= SPAWN_ACCEL_STEP;
-          if (spawn_interval < SPAWN_INTERVAL_MIN)
-            spawn_interval = SPAWN_INTERVAL_MIN;
+          if (spawn_interval < SPAWN_INTERVAL_MIN) spawn_interval = SPAWN_INTERVAL_MIN;
         }
         if (game_ticks % ENEMY_SCALE_EVERY == 0) {
           enemy_hp_bonus += ENEMY_HP_BONUS;
           enemy_atk_bonus += ENEMY_ATK_BONUS;
         }
 
-        /* Spawn */
         spawn_timer++;
         if (spawn_timer >= spawn_interval) {
           spawn_timer = 0;
           try_spawn_enemy(enemies, &enemy_count);
         }
 
-        /* Player */
-        update_player_movement(player, key_up, key_down, key_left, key_right,
-                               SCREEN_W, SCREEN_H);
+        bool up = key_up;
+        bool down = key_down;
+        bool left = key_left;
+        bool right = key_right;
+
+        if (up || down || left || right) {
+            is_moving_to_target = false;
+        }
+
+        if (is_moving_to_target) {
+            int px = player->sprite->x + player->sprite->display_w / 2;
+            int py = player->sprite->y + player->sprite->display_h / 2;
+            int deadzone = 15; 
+
+            if (py > target_y + deadzone) up = true;
+            else if (py < target_y - deadzone) down = true;
+
+            if (px > target_x + deadzone) left = true;
+            else if (px < target_x - deadzone) right = true;
+
+            if (!up && !down && !left && !right) {
+                is_moving_to_target = false;
+            }
+        }
+
+        update_player_movement(player, up, down, left, right, SCREEN_W, SCREEN_H);
         sprite_draw_scaled(player->sprite, 40, 40);
 
         int px = player->sprite->x + player->sprite->display_w / 2;
         int py = player->sprite->y + player->sprite->display_h / 2;
 
-        /* Enemies */
         for (int ei = 0; ei < enemy_count; ei++) {
-          if (enemies[ei] == NULL)
-            continue;
+          if (enemies[ei] == NULL) continue;
           if (enemy_is_dead(enemies[ei])) {
             player_gain_xp(player, enemies[ei]->xp_reward);
             destroy_enemy(enemies[ei]);
@@ -177,25 +232,18 @@ int(proj_main_loop)(int argc, char *argv[]) {
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
           sprite_draw_scaled(enemies[ei]->sprite, 40, 40);
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
-            int ecx =
-                enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
-            int ecy =
-                enemies[ei]->sprite->y + enemies[ei]->sprite->display_h / 2;
+            int ecx = enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
+            int ecy = enemies[ei]->sprite->y + enemies[ei]->sprite->display_h / 2;
             player_take_damage_from(player, enemies[ei]->attack, ecx, ecy);
           }
         }
 
-        /* Weapons */
         for (int wi = 0; wi < weapon_count; wi++) {
-          weapon_update(weapons[wi], player, enemies, enemy_count, SCREEN_W,
-                        SCREEN_H);
-          if (weapons[wi]->type == WEAPON_AURA)
-            aura_draw_at(weapons[wi], player);
-          else
-            weapon_draw(weapons[wi]);
+          weapon_update(weapons[wi], player, enemies, enemy_count, SCREEN_W, SCREEN_H);
+          if (weapons[wi]->type == WEAPON_AURA) aura_draw_at(weapons[wi], player);
+          else weapon_draw(weapons[wi]);
         }
 
-        /* HUD */
         vg_draw_rectangle(20, 20, 150, 12, 8);
         int hp_fill = (player->hp * 150) / player->max_hp;
         vg_draw_rectangle(20, 20, hp_fill, 12, 4);
@@ -214,7 +262,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text(lv_buf, 20, 48, 1, 15);
 
       } else if (cur_state == STATE_PAUSE) {
-
         sprite_draw_scaled(player->sprite, 40, 40);
         int selector_y = 200 + pause_option * 50;
         vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
@@ -223,53 +270,45 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text("MAIN MENU", SCREEN_W / 2 - 200, 300, 2, 15);
 
       } else if (cur_state == STATE_DEFEATED) {
-
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 4);
         vg_draw_text("DEFEATED", SCREEN_W / 2 - 150, 280, 3, 15);
         vg_draw_text("PRESS ANY KEY", SCREEN_W / 2 - 160, 360, 2, 15);
         vg_draw_text("TO RETURN TO MENU", SCREEN_W / 2 - 200, 400, 2, 15);
 
       } else if (cur_state == STATE_VICTORY) {
-
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 2);
         vg_draw_text("VICTORY", SCREEN_W / 2 - 120, 300, 3, 15);
 
       } else if (cur_state == STATE_HOW_TO_PLAY) {
-
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
         vg_draw_text("HOW TO PLAY", 270, 20, 3, 14);
-        vg_draw_text("MOVE: ARROW KEYS", 50, 100, 2, 15);
+        vg_draw_text("MOVE: CLICK TO MOVE / ARROWS", 50, 100, 2, 15); 
         vg_draw_text("PAUSE: P OR ESC", 50, 150, 2, 15);
         vg_draw_text(">", 30, 200, 2, 14);
-        if (previous_state == STATE_PAUSE)
-          vg_draw_text("GO BACK", 50, 200, 2, 15);
-        else
-          vg_draw_text("MAIN MENU", 50, 200, 2, 15);
+        if (previous_state == STATE_PAUSE) vg_draw_text("GO BACK", 50, 200, 2, 15);
+        else vg_draw_text("MAIN MENU", 50, 200, 2, 15);
       }
 
+      if (cur_state == STATE_GAME && is_moving_to_target) {
+          vg_draw_rectangle(target_x - 2, target_y - 2, 5, 5, 14); 
+      }
+
+    
       vg_flush();
     }
 
-    /* ---- Keyboard interrupt ---- */
     if (msg.m_notify.interrupts & kbd_irq) {
       kbc_ih();
-      if (!scancode_ready)
-        continue;
+      if (!scancode_ready) continue;
       scancode_ready = false;
       bool was_two_byte = scancode_is_two_byte;
       scancode_is_two_byte = false;
 
       switch (cur_state) {
-
       case STATE_MENU:
         if (was_two_byte) {
-          if (scancode_byte == ARROW_UP_MAKE) {
-            if (menu_option > 0)
-              menu_option--;
-          } else if (scancode_byte == ARROW_DOWN_MAKE) {
-            if (menu_option < 2)
-              menu_option++;
-          }
+          if (scancode_byte == ARROW_UP_MAKE) { if (menu_option > 0) menu_option--; } 
+          else if (scancode_byte == ARROW_DOWN_MAKE) { if (menu_option < 2) menu_option++; }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           if (menu_option == 0) {
             reset_game(player, enemies, &enemy_count, weapons, weapon_count);
@@ -286,32 +325,19 @@ int(proj_main_loop)(int argc, char *argv[]) {
       case STATE_GAME:
         cur_state = handle_game(scancode_byte, was_two_byte, player);
         if (!was_two_byte) {
-          if (scancode_byte == 0x26)
-            player_gain_xp(player, 50);
-          if (scancode_byte == 0x25)
-            player_take_damage_from(player, 20, player->sprite->x,
-                                    player->sprite->y);
+          if (scancode_byte == 0x26) player_gain_xp(player, 50);
+          if (scancode_byte == 0x25) player_take_damage_from(player, 20, player->sprite->x, player->sprite->y);
         }
         break;
 
       case STATE_PAUSE:
         if (was_two_byte) {
-          if (scancode_byte == ARROW_UP_MAKE) {
-            if (pause_option > 0)
-              pause_option--;
-          } else if (scancode_byte == ARROW_DOWN_MAKE) {
-            if (pause_option < 2)
-              pause_option++;
-          }
+          if (scancode_byte == ARROW_UP_MAKE) { if (pause_option > 0) pause_option--; } 
+          else if (scancode_byte == ARROW_DOWN_MAKE) { if (pause_option < 2) pause_option++; }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
-          if (pause_option == 0) {
-            cur_state = STATE_GAME;
-          } else if (pause_option == 1) {
-            previous_state = STATE_PAUSE;
-            cur_state = STATE_HOW_TO_PLAY;
-          } else if (pause_option == 2) {
-            cur_state = STATE_MENU;
-          }
+          if (pause_option == 0) cur_state = STATE_GAME;
+          else if (pause_option == 1) { previous_state = STATE_PAUSE; cur_state = STATE_HOW_TO_PLAY; } 
+          else if (pause_option == 2) cur_state = STATE_MENU;
         } else if (scancode_byte == P_BREAK_CODE) {
           cur_state = STATE_GAME;
         }
@@ -319,8 +345,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       case STATE_DEFEATED:
         cur_state = handle_defeated(scancode_byte, was_two_byte);
-        if (cur_state == STATE_MENU)
-          player->hp = player->max_hp;
+        if (cur_state == STATE_MENU) player->hp = player->max_hp;
         break;
 
       case STATE_VICTORY:
@@ -328,33 +353,79 @@ int(proj_main_loop)(int argc, char *argv[]) {
         break;
 
       case STATE_HOW_TO_PLAY:
-        if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE)
-          cur_state = previous_state;
+        if (!was_two_byte && scancode_byte == ENTER_BREAK_CODE) cur_state = previous_state;
         break;
-
-      default:
-        break;
+      default: break;
       }
 
       if (cur_state == STATE_GAME && player_is_dead(player))
         cur_state = STATE_DEFEATED;
     }
+
+    if (msg.m_notify.interrupts & mouse_irq) {
+      mouse_ih();
+      
+      if (error) {
+        byteIndex = 0; 
+      } else {
+        mouse_sync_bytes();
+        if (byteIndex == 3) {
+          byteIndex = 0;
+          mouse_build_packet();
+
+          if (!mouse_packet.x_ov && !mouse_packet.y_ov &&
+              mouse_packet.delta_x > -100 && mouse_packet.delta_x < 100 &&
+              mouse_packet.delta_y > -100 && mouse_packet.delta_y < 100) {
+              
+              mouse_x += mouse_packet.delta_x;
+              mouse_y -= mouse_packet.delta_y; 
+
+              if (mouse_x < 0) mouse_x = 0;
+              if (mouse_y < 0) mouse_y = 0;
+              if (mouse_x >= SCREEN_W) mouse_x = SCREEN_W - 1;
+              if (mouse_y >= SCREEN_H) mouse_y = SCREEN_H - 1;
+          }
+
+          if (mouse_packet.lb && !prev_lb && click_cooldown == 0) {
+              target_x = mouse_x;
+              target_y = mouse_y;
+              is_moving_to_target = true;
+              
+              click_cooldown = 10; 
+          }
+          
+          prev_lb = mouse_packet.lb;
+        }
+      }
+    }
   }
 
-  /* ---- Cleanup ---- */
   for (int wi = 0; wi < weapon_count; wi++) {
-    if (weapons[wi] == NULL)
-      continue;
-    if (weapons[wi]->type == WEAPON_AURA)
-      aura_weapon_destroy(weapons[wi]);
-    else
-      missile_weapon_destroy(weapons[wi]);
+    if (weapons[wi] == NULL) continue;
+    if (weapons[wi]->type == WEAPON_AURA) aura_weapon_destroy(weapons[wi]);
+    else missile_weapon_destroy(weapons[wi]);
   }
   destroy_player(player);
   clear_all_enemies(enemies, &enemy_count);
+  
+  mouse_disable_data_reporting();
+  mouse_unsubscribe_int();
   kbd_unsubscribe_int();
   timer_unsubscribe_int();
   ba_close();
   vg_exit();
   return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+

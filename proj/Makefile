@@ -14,7 +14,8 @@ SRCS = main.c \
 			 weaponMissile.c  \
 			 weaponAura.c \
        font.c \
-       spawner.c
+       spawner.c \
+       mouse.c
 
 CFLAGS += -pedantic
 
