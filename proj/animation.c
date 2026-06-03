@@ -1,11 +1,10 @@
+#include "animation.h"
+#include "graphic.h"
+#include "keyboard.h"
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include "animation.h"
-#include "graphic.h"
-#include "keyboard.h"
 
 extern int timer_counter;
 
@@ -29,6 +28,8 @@ sprite_t *sprite_create(xpm_map_t xpm, int16_t x, int16_t y, int16_t dx,
   sp->y = y;
   sp->dx = dx;
   sp->dy = dy;
+  sp->display_w = sp->img.width; // default to full size
+  sp->display_h = sp->img.height;
   return sp;
 }
 
@@ -46,16 +47,16 @@ void sprite_update(sprite_t *sp, uint16_t x_limit, uint16_t y_limit) {
   if (sp->x < 0) {
     sp->x = 0;
     sp->dx = -sp->dx;
-  } else if (sp->x + sp->img.width > x_limit) {
-    sp->x = (int16_t)(x_limit - sp->img.width);
+  } else if (sp->x + sp->display_w > x_limit) {
+    sp->x = (int16_t)(x_limit - sp->display_w);
     sp->dx = -sp->dx;
   }
 
   if (sp->y < 0) {
     sp->y = 0;
     sp->dy = -sp->dy;
-  } else if (sp->y + sp->img.height > y_limit) {
-    sp->y = (int16_t)(y_limit - sp->img.height);
+  } else if (sp->y + sp->display_h > y_limit) {
+    sp->y = (int16_t)(y_limit - sp->display_h);
     sp->dy = -sp->dy;
   }
 }
@@ -75,8 +76,26 @@ int sprite_draw(sprite_t *sp) {
 }
 
 int sprite_erase(sprite_t *sp) {
-  return vg_draw_rectangle((uint16_t)sp->x, (uint16_t)sp->y, sp->img.width,
-                           sp->img.height, 0x00);
+  return vg_draw_rectangle((uint16_t)sp->x, (uint16_t)sp->y, sp->display_w,
+                           sp->display_h, 0x00);
+}
+
+int sprite_draw_scaled(sprite_t *sp, uint16_t w, uint16_t h) {
+  sp->display_w = w; // update so collision uses drawn size
+  sp->display_h = h;
+  uint16_t src_w = sp->img.width;
+  uint16_t src_h = sp->img.height;
+  for (uint16_t row = 0; row < h; row++) {
+    for (uint16_t col = 0; col < w; col++) {
+      uint16_t src_col = col * src_w / w;
+      uint16_t src_row = row * src_h / h;
+      uint8_t color = sp->pixmap[src_row * src_w + src_col];
+      if (color == 0)
+        continue;
+      vg_draw_pixel((uint16_t)(sp->x + col), (uint16_t)(sp->y + row), color);
+    }
+  }
+  return 0;
 }
 
 int animation_run(xpm_map_t xpm) {

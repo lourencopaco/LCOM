@@ -14,8 +14,8 @@ typedef enum {
 
 typedef struct {
   sprite_t *sprite;
-  
-  uint8_t *animations[12]; 
+
+  uint8_t *animations[12];
   Direction current_dir;
   int current_frame;
   int anim_timer;
@@ -28,20 +28,22 @@ typedef struct {
   int level;
   int xp_to_next_level;
   int magic_power;
+
+  int16_t knockback_vx;
+  int16_t knockback_vy;
+  int iframes;
 } Player;
 
 Player *create_player(xpm_map_t xpm, int start_x, int start_y);
 void destroy_player(Player *p);
-void update_player_movement(Player *p, bool up, bool down, bool left, bool right, int screen_w, int screen_h);
+void update_player_movement(Player *p, bool up, bool down, bool left,
+                            bool right, int screen_w, int screen_h);
 void update_player_animation(Player *p);
 
 void player_gain_xp(Player *p, int amount);
 void player_level_up(Player *p);
 void player_take_damage(Player *p, int damage);
 bool player_is_dead(Player *p);
+void player_take_damage_from(Player *p, int damage, int enemy_cx, int enemy_cy);
 
 #endif /* _PLAYER_H_ */
-
-
-
-

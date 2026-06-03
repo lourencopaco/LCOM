@@ -57,9 +57,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t timer_irq = BIT(timer_bit);
   uint8_t kbd_irq   = BIT(kbd_bit);
 
-  /* ---- Objects ---- */
-  Player *player = create_player((xpm_map_t)mage2,
-                                 (SCREEN_W - 32) / 2,
+  //----------------Declaration of objects---
+  sprite_t *menu_sp = sprite_create((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2,
+                                    (SCREEN_H - 32) / 2, 0, 0);
+  if (menu_sp == NULL) {
+    kbd_unsubscribe_int();
+    timer_unsubscribe_int();
+    vg_exit();
+    return 1;
+  }
+
+  Player *player = create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2,
                                  (SCREEN_H - 32) / 2);
   if (player == NULL) {
     kbd_unsubscribe_int();
@@ -69,8 +77,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
 
   Enemy *enemies[MAX_ENEMIES];
-  int enemy_count = 0;
+  int enemy_count = 1;
   memset(enemies, 0, sizeof(enemies));
+  enemies[0] = create_enemy((xpm_map_t)mage_f0, 100, 100);
+  if (enemies[0] == NULL) {
+    destroy_player(player);
+    sprite_destroy(menu_sp);
+    kbd_unsubscribe_int();
+    timer_unsubscribe_int();
+    vg_exit();
+    return 1;
+  }
 
   Weapon *weapons[MAX_WEAPONS];
   int weapon_count = 0;
@@ -147,7 +164,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
         /* Player */
         update_player_movement(player, key_up, key_down, key_left, key_right,
                                SCREEN_W, SCREEN_H);
-        sprite_draw(player->sprite);
+        sprite_draw_scaled(player->sprite, 32, 32);
 
         int px = player->sprite->x + player->sprite->img.width  / 2;
         int py = player->sprite->y + player->sprite->img.height / 2;
@@ -160,22 +177,43 @@ int(proj_main_loop)(int argc, char *argv[]) {
             destroy_enemy(enemies[ei]);
             enemies[ei] = NULL;
             continue;
-          }
-          update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
-          sprite_draw(enemies[ei]->sprite);
-          if (enemy_collides_with_player(enemies[ei], player->sprite)) {
-            int ecx = enemies[ei]->sprite->x + enemies[ei]->sprite->img.width  / 2;
-            int ecy = enemies[ei]->sprite->y + enemies[ei]->sprite->img.height / 2;
-            player_take_damage_from(player, enemies[ei]->attack, ecx, ecy);
+          update_enemy_movement(
+              enemies[i], player->sprite->x + player->sprite->display_w / 2,
+              player->sprite->y + player->sprite->display_h / 2, SCREEN_W,
+              SCREEN_H);
+          sprite_draw_scaled(enemies[i]->sprite, 32, 32);
+          if (enemy_collides_with_player(enemies[i], player->sprite)) {
+            int ecx = enemies[i]->sprite->x + enemies[i]->sprite->img.width / 2;
+            int ecy =
+                enemies[i]->sprite->y + enemies[i]->sprite->img.height / 2;
+            player_take_damage_from(player, enemies[i]->attack, ecx, ecy);
           }
         }
 
-        /* Weapons */
         for (int wi = 0; wi < weapon_count; wi++) {
-          weapon_update(weapons[wi], player, enemies, enemy_count,
-                        SCREEN_W, SCREEN_H);
+          weapon_update(weapons[wi], player, enemies, enemy_count, SCREEN_W,
+                        SCREEN_H);
           weapon_draw(weapons[wi]);
         }
+
+        int count_this_frame = enemy_count;
+        for (int i = 0; i < count_this_frame; i++) {
+          if (enemies[i] != NULL && enemy_is_dead(enemies[i])) {
+            player_gain_xp(player, enemies[i]->xp_reward);
+            destroy_enemy(enemies[i]);
+            enemies[i] =
+                create_enemy((xpm_map_t)mage_f0, rand() % (SCREEN_W - 32),
+                             rand() % (SCREEN_H - 32));
+            if (enemy_count < MAX_ENEMIES) {
+              enemies[enemy_count] =
+                  create_enemy((xpm_map_t)mage_f0, rand() % (SCREEN_W - 32),
+                               rand() % (SCREEN_H - 32));
+              enemy_count++;
+            }
+          }
+        }
+      } else if (cur_state == STATE_PAUSE) {
+        sprite_draw_scaled(player->sprite, 24, 24);
 
         /* HUD */
         vg_draw_rectangle(20, 20, 150, 12, 8);
@@ -199,11 +237,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         sprite_draw(player->sprite);
         int selector_y = 200 + pause_option * 50;
-        vg_draw_text(">",            SCREEN_W / 2 - 250, selector_y, 2, 14);
-        vg_draw_text("RESUME GAME",  SCREEN_W / 2 - 200, 200,        2, 15);
-        vg_draw_text("HOW TO PLAY",  SCREEN_W / 2 - 200, 250,        2, 15);
-        vg_draw_text("MAIN MENU",    SCREEN_W / 2 - 200, 300,        2, 15);
-
+        vg_draw_text(">", SCREEN_W / 2 - 250, selector_y, 2, 14);
+        vg_draw_text("RESUME GAME", SCREEN_W / 2 - 200, 200, 2, 15);
+        vg_draw_text("HOW TO PLAY", SCREEN_W / 2 - 200, 250, 2, 15);
+        vg_draw_text("MAIN MENU", SCREEN_W / 2 - 200, 300, 2, 15);
       } else if (cur_state == STATE_DEFEATED) {
 
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 4);
@@ -215,7 +252,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 2);
         vg_draw_text("VICTORY", SCREEN_W / 2 - 120, 300, 3, 15);
-
       } else if (cur_state == STATE_HOW_TO_PLAY) {
 
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
@@ -245,17 +281,26 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       case STATE_MENU:
         if (was_two_byte) {
-          if (scancode_byte == ARROW_UP_MAKE)        { if (menu_option > 0) menu_option--; }
-          else if (scancode_byte == ARROW_DOWN_MAKE) { if (menu_option < 2) menu_option++; }
-        } else if (scancode_byte == ENTER_BREAK_CODE) {
-          if (menu_option == 0) {
-            reset_game(player, enemies, &enemy_count, weapons, weapon_count);
-            cur_state = STATE_GAME;
-          } else if (menu_option == 1) {
-            previous_state = STATE_MENU;
-            cur_state = STATE_HOW_TO_PLAY;
-          } else if (menu_option == 2) {
-            cur_state = STATE_EXIT;
+          if (scancode_byte == ARROW_UP_MAKE) {
+            if (menu_option > 0)
+              menu_option--;
+          } else if (scancode_byte == ARROW_DOWN_MAKE) {
+            if (menu_option < 2)
+              menu_option++;
+          }
+        } else {
+          if (scancode_byte == ENTER_BREAK_CODE) {
+            if (menu_option == 0) {
+              cur_state = STATE_GAME;
+              free(player->sprite->pixmap);
+              player->sprite->pixmap = xpm_load((xpm_map_t)mage_f0, XPM_INDEXED,
+                                                &player->sprite->img);
+            } else if (menu_option == 1) {
+              previous_state = STATE_MENU;
+              cur_state = STATE_HOW_TO_PLAY;
+            } else if (menu_option == 2) {
+              cur_state = STATE_EXIT;
+            }
           }
         }
         break;
@@ -265,7 +310,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (!was_two_byte) {
           if (scancode_byte == 0x26) player_gain_xp(player, 50);
           if (scancode_byte == 0x25)
-            player_take_damage_from(player, 20, player->sprite->x, player->sprite->y);
+            player_take_damage_from(player, 20, player->sprite->x,
+                                    player->sprite->y);
         }
         break;
 
@@ -284,8 +330,9 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
       case STATE_DEFEATED:
         cur_state = handle_defeated(scancode_byte, was_two_byte);
-        if (cur_state == STATE_MENU)
+        if (cur_state == STATE_MENU) {
           player->hp = player->max_hp;
+        }
         break;
 
       case STATE_VICTORY:
@@ -306,7 +353,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
     }
   }
 
-  /* ---- Cleanup ---- */
   for (int wi = 0; wi < weapon_count; wi++)
     missile_weapon_destroy(weapons[wi]);
   destroy_player(player);
