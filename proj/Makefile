@@ -12,6 +12,7 @@ SRCS = main.c \
        player.c \
 			 bad_apple.c \
 			 weaponMissile.c  \
+			 weaponAura.c \
        font.c \
        spawner.c
 

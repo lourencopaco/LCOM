@@ -30,8 +30,8 @@ static int nearest_enemy(Enemy **enemies, int count, int ox, int oy) {
   for (int i = 0; i < count; i++) {
     if (enemies[i] == NULL || enemy_is_dead(enemies[i]))
       continue;
-    int ex = enemies[i]->sprite->x + enemies[i]->sprite->img.width / 2;
-    int ey = enemies[i]->sprite->y + enemies[i]->sprite->img.height / 2;
+    int ex = enemies[i]->sprite->x + enemies[i]->sprite->display_w / 2;
+    int ey = enemies[i]->sprite->y + enemies[i]->sprite->display_h / 2;
     int d2 = dist2(ox, oy, ex, ey);
     if (d2 < best_d2) {
       best_d2 = d2;
@@ -97,8 +97,8 @@ static void steer(Projectile *p, Enemy **enemies, int count) {
   }
 
   Enemy *t = enemies[p->target_idx];
-  int tx = t->sprite->x + t->sprite->img.width / 2;
-  int ty = t->sprite->y + t->sprite->img.height / 2;
+  int tx = t->sprite->x + t->sprite->display_w / 2;
+  int ty = t->sprite->y + t->sprite->display_h / 2;
 
   int dx = tx - p->x;
   int dy = ty - p->y;
@@ -130,8 +130,8 @@ static void missile_update(Weapon *w, Player *player, Enemy **enemies,
   if (md->cooldown_cur > 0) {
     md->cooldown_cur--;
   } else {
-    int ox = player->sprite->x + player->sprite->img.width / 2;
-    int oy = player->sprite->y + player->sprite->img.height / 2;
+    int ox = player->sprite->x + player->sprite->display_w / 2;
+    int oy = player->sprite->y + player->sprite->display_h / 2;
     for (int s = 0; s < md->num_per_shot; s++) {
       int t = nearest_enemy(enemies, count, ox, oy);
       fire_at(md, ox, oy, enemies, count, t);
@@ -164,9 +164,9 @@ static void missile_update(Weapon *w, Player *player, Enemy **enemies,
       if (e == NULL || enemy_is_dead(e))
         continue;
       bool hx = (p->x >= e->sprite->x) &&
-                (p->x < e->sprite->x + e->sprite->img.width);
+                (p->x < e->sprite->x + e->sprite->display_w);
       bool hy = (p->y >= e->sprite->y) &&
-                (p->y < e->sprite->y + e->sprite->img.height);
+                (p->y < e->sprite->y + e->sprite->display_h);
       if (hx && hy) {
         enemy_take_damage(e, p->damage);
         p->active = false;

@@ -195,7 +195,7 @@ void player_take_damage_from(Player *p, int damage, int enemy_cx,
   p->knockback_vx = (int16_t)(dx * mag / s);
   p->knockback_vy = (int16_t)(dy * mag / s);
 
-  p->iframes = 10;
+  p->iframes = 30;
 
   printf("Mago recebeu %d de dano! HP: %d/%d (iframes: 60)\n", damage, p->hp,
          p->max_hp);
