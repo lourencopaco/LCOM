@@ -9,6 +9,7 @@ typedef enum {
   WEAPON_ZONE,
   WEAPON_AURA,
   WEAPON_ORBIT,
+  WEAPON_BLASTER,
 } WeaponType;
 
 typedef struct Weapon Weapon;

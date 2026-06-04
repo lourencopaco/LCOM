@@ -198,25 +198,41 @@ static void missile_upgrade(Weapon *w) {
     return;
   switch (w->level) {
   case 2:
-    md->cooldown_max = 10;
+    md->cooldown_max -= 15;
     break;
   case 3:
-    md->turn_rate += 2;
+    md->turn_rate += 1;
     break;
   case 4:
-    md->num_per_shot += 1;
+    md->cooldown_max -= 15;
     break;
   case 5:
-    md->speed += 10;
-    md->size += 1;
+    md->num_per_shot += 1;
+    break;
+  case 6:
+    md->cooldown_max -= 15;
+    break;
+  case 7:
+    md->turn_rate += 2;
+    break;
+  case 8:
+    md->num_per_shot += 1;
+    break;
+  case 9:
+    md->speed += 20;
+    break;
+  case 10:
+    md->num_per_shot += 2;
+    md->cooldown_max = 20;
+    md->turn_rate += 3;
+    md->speed += 30;
     break;
   default:
-    if (md->cooldown_max > 10)
+    if (md->cooldown_max > 20)
       md->cooldown_max -= 5;
     break;
   }
 }
-
 Weapon *missile_weapon_create(void) {
   Weapon *w = (Weapon *)malloc(sizeof(Weapon));
   if (w == NULL)

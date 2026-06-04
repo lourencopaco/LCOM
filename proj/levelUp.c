@@ -1,11 +1,14 @@
 #include "levelUp.h"
 #include "font.h"
 #include "graphic.h"
+#include "weapon.h"
 #include "weaponAura.h"
+#include "weaponBlaster.h"
 #include "weaponMissile.h"
 #include <string.h>
 
-static const WeaponType ALL_TYPES[] = {WEAPON_MISSILE, WEAPON_AURA};
+static const WeaponType ALL_TYPES[] = {WEAPON_MISSILE, WEAPON_AURA,
+                                       WEAPON_BLASTER};
 
 static const char *type_name(WeaponType t) {
   switch (t) {
@@ -13,18 +16,17 @@ static const char *type_name(WeaponType t) {
     return "MISSILE";
   case WEAPON_AURA:
     return "AURA";
+  case WEAPON_BLASTER:
+    return "BLASTER";
   default:
     return "UNKNOWN";
   }
 }
 
 void levelup_generate_offers(LevelUpState *s, Weapon **weapons, int count) {
-  int order[2] = {0, 1};
-  if (rand() % 2) {
-    int tmp = order[0];
-    order[0] = order[1];
-    order[1] = tmp;
-  }
+  int a = rand() % 3;
+  int b = (a + 1 + rand() % 2) % 3;
+  int order[2] = {a, b};
 
   for (int i = 0; i < 2; i++) {
     WeaponType t = ALL_TYPES[order[i]];
@@ -38,6 +40,24 @@ void levelup_generate_offers(LevelUpState *s, Weapon **weapons, int count) {
         break;
       }
     }
+
+    if (s->offers[i].is_upgrade &&
+        weapons[s->offers[i].weapon_idx]->level >= 10) {
+
+      const char *name = type_name(t);
+      int j = 0;
+      const char *pre = "MAXED OUT: ";
+      char *lb = s->offers[i].label;
+      while (*pre)
+        lb[j++] = *pre++;
+      while (*name)
+        lb[j++] = *name++;
+      lb[j] = '\0';
+      s->offers[i].weapon_idx = -2;
+      s->offers[i].is_upgrade = false;
+      return;
+    }
+
     if (s->offers[i].is_upgrade) {
       char *lb = s->offers[i].label;
       int lv = weapons[s->offers[i].weapon_idx]->level;
@@ -84,6 +104,8 @@ void levelup_apply(LevelUpState *s, int choice, Weapon **weapons, int *count,
                    Player *p) {
   (void)p;
   LevelUpOffer *o = &s->offers[choice];
+  if (o->weapon_idx == -2)
+    return;
   if (o->is_upgrade) {
     weapon_upgrade(weapons[o->weapon_idx]);
   } else {
@@ -94,6 +116,8 @@ void levelup_apply(LevelUpState *s, int choice, Weapon **weapons, int *count,
       w = missile_weapon_create();
     else if (o->type == WEAPON_AURA)
       w = aura_weapon_create();
+    else if (o->type == WEAPON_BLASTER)
+      w = blaster_weapon_create();
     if (w)
       weapons[(*count)++] = w;
   }

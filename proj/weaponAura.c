@@ -88,17 +88,33 @@ static void aura_upgrade(Weapon *w) {
     return;
   switch (w->level) {
   case 2:
-    ad->radius += 10;
+    ad->radius += 15;
     break;
   case 3:
-    ad->damage += 3;
+    ad->damage += 5;
     break;
   case 4:
     ad->cooldown_max -= 10;
     break;
   case 5:
-    ad->radius += 15;
-    ad->damage += 5;
+    ad->radius += 20;
+    break;
+  case 6:
+    ad->damage += 10;
+    break;
+  case 7:
+    ad->cooldown_max -= 10;
+    break;
+  case 8:
+    ad->radius += 25;
+    break;
+  case 9:
+    ad->damage += 15;
+    break;
+  case 10:
+    ad->radius += 40;
+    ad->damage += 30;
+    ad->cooldown_max = 20;
     break;
   default:
     if (ad->cooldown_max > 20)
