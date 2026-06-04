@@ -8,7 +8,6 @@ typedef enum {
   WEAPON_MISSILE,
   WEAPON_ZONE,
   WEAPON_AURA,
-  WEAPON_ORBIT,
   WEAPON_BLASTER,
 } WeaponType;
 

@@ -8,7 +8,10 @@ static int icos[360];
 static int isin[360];
 static int trig_ready = 0;
 
-static int fast_sin1024(int deg) {
+static int fast_sin1024(int deg) { // note. I did *not* program this
+  // I found the fast sin online, and since this is not a math project
+  // and I need those things to rotate I used it
+  // I coded the fast cos, but... Ya it's just +90º
   deg = ((deg % 360) + 360) % 360;
   if (!trig_ready) {
     for (int a = 0; a < 360; a++) {
@@ -82,8 +85,32 @@ static void blaster_update(Weapon *w, Player *player, Enemy **enemies,
     bd->blasters[i].angle += 50;
     if (bd->blasters[i].angle >= 36000)
       bd->blasters[i].angle -= 36000;
-    if (bd->blasters[i].beam_timer > 0)
+
+    if (bd->blasters[i].beam_timer > 0) {
       bd->blasters[i].beam_timer--;
+
+      int dir_x = fast_cos1024(angle_deg);
+      int dir_y = fast_sin1024(angle_deg);
+      int bx1 = bd->blasters[i].x;
+      int by1 = bd->blasters[i].y;
+
+      for (int ei = 0; ei < count; ei++) {
+        if (enemies[ei] == NULL || enemy_is_dead(enemies[ei]))
+          continue;
+        int ex = enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
+        int ey = enemies[ei]->sprite->y + enemies[ei]->sprite->display_h / 2;
+
+        int to_ex = ex - bx1, to_ey = ey - by1;
+        if (to_ex * dir_x + to_ey * dir_y < 0)
+          continue;
+
+        int cross = to_ex * dir_y - to_ey * dir_x;
+        if (cross < 0)
+          cross = -cross;
+        if (cross <= 24 * 1024)
+          enemy_take_damage(enemies[ei], bd->damage);
+      }
+    }
   }
 
   if (bd->cooldown_cur > 0) {
@@ -96,32 +123,15 @@ static void blaster_update(Weapon *w, Player *player, Enemy **enemies,
     int angle_deg = (bd->blasters[i].angle / 100) % 360;
     int dir_x = fast_cos1024(angle_deg);
     int dir_y = fast_sin1024(angle_deg);
-    int far = 1200;
     int bx1 = bd->blasters[i].x;
     int by1 = bd->blasters[i].y;
 
-    bd->blasters[i].beam_tx = bx1 + dir_x * far / 1024;
-    bd->blasters[i].beam_ty = by1 + dir_y * far / 1024;
+    bd->blasters[i].beam_tx = bx1 + dir_x * 1200 / 1024;
+    bd->blasters[i].beam_ty = by1 + dir_y * 1200 / 1024;
     bd->blasters[i].beam_timer = bd->beam_duration;
-
-    for (int ei = 0; ei < count; ei++) {
-      if (enemies[ei] == NULL || enemy_is_dead(enemies[ei]))
-        continue;
-      int ex = enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
-      int ey = enemies[ei]->sprite->y + enemies[ei]->sprite->display_h / 2;
-
-      int to_ex = ex - bx1, to_ey = ey - by1;
-      if (to_ex * dir_x + to_ey * dir_y < 0)
-        continue;
-
-      int cross = to_ex * dir_y - to_ey * dir_x;
-      if (cross < 0)
-        cross = -cross;
-      if (cross <= 24 * 1024)
-        enemy_take_damage(enemies[ei], bd->damage);
-    }
   }
 }
+
 static void blaster_draw(Weapon *w) {
   BlasterData *bd = (BlasterData *)w->data;
   if (bd == NULL)
