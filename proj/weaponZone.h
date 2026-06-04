@@ -12,10 +12,12 @@ typedef struct {
   int cooldown_max;
   int cooldown_interval;
   int cooldown_cur;
+  int x;
+  int y;
 } ZoneData;
 
-Weapon *aura_weapon_create(void);
-void aura_weapon_destroy(Weapon *w);
-void aura_draw_at(Weapon *w, Player *player);
+Weapon *zone_weapon_create(void);
+void zone_weapon_destroy(Weapon *w);
+void zone_draw_at(Weapon *w, Player *player);
 
 #endif

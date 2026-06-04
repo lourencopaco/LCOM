@@ -14,6 +14,7 @@ SRCS = main.c \
 			 weaponMissile.c  \
 			 weaponAura.c \
        weaponBlaster.c \
+       weaponZone.c \
 				font.c \
        spawner.c \
        mouse.c \

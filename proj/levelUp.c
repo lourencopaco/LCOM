@@ -5,10 +5,11 @@
 #include "weaponAura.h"
 #include "weaponBlaster.h"
 #include "weaponMissile.h"
+#include "weaponZone.h"
 #include <string.h>
 
 static const WeaponType ALL_TYPES[] = {WEAPON_MISSILE, WEAPON_AURA,
-                                       WEAPON_BLASTER};
+                                       WEAPON_BLASTER, WEAPON_ZONE};
 
 static const char *type_name(WeaponType t) {
   switch (t) {
@@ -18,17 +19,24 @@ static const char *type_name(WeaponType t) {
     return "AURA";
   case WEAPON_BLASTER:
     return "BLASTER";
+  case WEAPON_ZONE:
+    return "ZONE";
   default:
     return "UNKNOWN";
   }
 }
 
 void levelup_generate_offers(LevelUpState *s, Weapon **weapons, int count) {
-  int a = rand() % 3;
-  int b = (a + 1 + rand() % 2) % 3;
-  int order[2] = {a, b};
+  int order[4] = {0, 1, 2, 3};
 
-  for (int i = 0; i < 2; i++) {
+  for (int i = 3; i > 0; i--) {
+    int j = rand() % (i + 1);
+    int tmp = order[i];
+    order[i] = order[j];
+    order[j] = tmp;
+  }
+
+  for (int i = 0; i < 3; i++) {
     WeaponType t = ALL_TYPES[order[i]];
     s->offers[i].type = t;
     s->offers[i].weapon_idx = -1;
@@ -55,7 +63,7 @@ void levelup_generate_offers(LevelUpState *s, Weapon **weapons, int count) {
       lb[j] = '\0';
       s->offers[i].weapon_idx = -2;
       s->offers[i].is_upgrade = false;
-      return;
+      continue;
     }
 
     if (s->offers[i].is_upgrade) {
@@ -92,7 +100,7 @@ void levelup_generate_offers(LevelUpState *s, Weapon **weapons, int count) {
 void levelup_draw(LevelUpState *s, int cursor) {
   vg_draw_rectangle(100, 150, 600, 200, 0);
   vg_draw_text("LEVEL UP! CHOOSE:", 270, 160, 2, 14);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 3; i++) {
     int y = 210 + i * 50;
     if (i == cursor)
       vg_draw_text(">", 110, y, 2, 14);
@@ -118,6 +126,8 @@ void levelup_apply(LevelUpState *s, int choice, Weapon **weapons, int *count,
       w = aura_weapon_create();
     else if (o->type == WEAPON_BLASTER)
       w = blaster_weapon_create();
+    else if (o->type == WEAPON_ZONE)
+      w = zone_weapon_create();
     if (w)
       weapons[(*count)++] = w;
   }

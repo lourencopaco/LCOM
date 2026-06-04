@@ -22,6 +22,7 @@
 #include "weaponAura.h"
 #include "weaponBlaster.h"
 #include "weaponMissile.h"
+#include "weaponZone.h"
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 
@@ -208,7 +209,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (game_ticks % ENEMY_SCALE_EVERY == 0) {
           enemy_hp_bonus += ENEMY_HP_BONUS;
           enemy_atk_bonus += ENEMY_ATK_BONUS;
+          enemy_spd_bonus += ENEMY_SPEED_BONUS;
         }
+
+        // if (game_ticks % ((ENEMY_SCALE_EVERY))) {
+        // }
 
         spawn_timer++;
         if (spawn_timer >= spawn_interval) {
@@ -256,32 +261,32 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         for (int ei = 0; ei < enemy_count; ei++) {
           if (enemies[ei] == NULL) {
-             enemies[ei] = enemies[enemy_count - 1];
-             enemies[enemy_count - 1] = NULL;
-             enemy_count--;
-             ei--; 
-             continue;
+            enemies[ei] = enemies[enemy_count - 1];
+            enemies[enemy_count - 1] = NULL;
+            enemy_count--;
+            ei--;
+            continue;
           }
-          
+
           if (enemy_is_dead(enemies[ei])) {
             if (player_gain_xp(player, enemies[ei]->xp_reward)) {
               levelup_generate_offers(&lu_state, weapons, weapon_count);
               cur_state = STATE_LEVEL_UP;
             }
             destroy_enemy(enemies[ei]);
-            
+
             enemies[ei] = enemies[enemy_count - 1];
             enemies[enemy_count - 1] = NULL;
             enemy_count--;
-            ei--; 
-            
+            ei--;
+
             enemies_to_respawn++;
             continue;
           }
-          
+
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
           sprite_draw_scaled(enemies[ei]->sprite, 40, 40);
-          
+
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
                 enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
@@ -371,11 +376,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_rectangle(target_x - 2, target_y - 2, 5, 5, 14);
       }
 
-      vg_draw_rectangle(mouse_x, mouse_y, 3, 14, 0); 
-      vg_draw_rectangle(mouse_x, mouse_y, 10, 3, 0); 
-      vg_draw_rectangle(mouse_x + 3, mouse_y + 3, 5, 5, 0); 
+      vg_draw_rectangle(mouse_x, mouse_y, 3, 14, 0);
+      vg_draw_rectangle(mouse_x, mouse_y, 10, 3, 0);
+      vg_draw_rectangle(mouse_x + 3, mouse_y + 3, 5, 5, 0);
 
-      vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 1, 11, 63); 
+      vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 1, 11, 63);
       vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 7, 1, 63);
 
       vg_flush();
@@ -401,7 +406,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           if (menu_option == 0) {
-            
+
             for (int i = 0; i < enemy_count; i++) {
               if (enemies[i] != NULL) {
                 destroy_enemy(enemies[i]);
@@ -416,12 +421,14 @@ int(proj_main_loop)(int argc, char *argv[]) {
                   aura_weapon_destroy(weapons[wi]);
                 else if (weapons[wi]->type == WEAPON_BLASTER)
                   blaster_weapon_destroy(weapons[wi]);
+                else if (weapons[wi]->type == WEAPON_ZONE)
+                  zone_weapon_destroy(weapons[wi]);
                 else
                   missile_weapon_destroy(weapons[wi]);
                 weapons[wi] = NULL;
               }
             }
-            
+
             weapon_count = 0;
             weapons[weapon_count] = missile_weapon_create();
             if (weapons[weapon_count] != NULL) {
@@ -499,17 +506,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
         if (was_two_byte) {
           if (scancode_byte == ARROW_UP_MAKE && lu_cursor > 0)
             lu_cursor--;
-          else if (scancode_byte == ARROW_DOWN_MAKE && lu_cursor < 1)
+          else if (scancode_byte == ARROW_DOWN_MAKE && lu_cursor < 2)
             lu_cursor++;
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           levelup_apply(&lu_state, lu_cursor, weapons, &weapon_count, player);
           lu_cursor = 0;
-          
+
           key_up = false;
           key_down = false;
           key_left = false;
           key_right = false;
-          
+
           cur_state = STATE_GAME;
         }
         break;
@@ -587,10 +594,3 @@ int(proj_main_loop)(int argc, char *argv[]) {
   vg_exit();
   return 0;
 }
-
-
-
-
-
-
-

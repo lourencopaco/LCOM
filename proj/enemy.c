@@ -13,8 +13,8 @@ Enemy *create_enemy(xpm_map_t xpm, int start_x, int start_y) {
     free(e);
     return NULL;
   }
-
-  e->speed = 2;
+  e->initial_speed = 1;
+  e->speed = e->initial_speed;
   e->max_hp = 50;
   e->hp = e->max_hp;
   e->attack = 5;
@@ -92,7 +92,6 @@ bool enemy_is_dead(Enemy *e) {
   return (e->hp <= 0);
 }
 
-// claude help
 bool enemy_collides_with_player(Enemy *e, sprite_t *player_sprite) {
   if (e == NULL || player_sprite == NULL)
     return false;

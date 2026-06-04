@@ -10,6 +10,7 @@ int spawn_timer = 0;
 int game_ticks = 0;
 int enemy_hp_bonus = 0;
 int enemy_atk_bonus = 0;
+int enemy_spd_bonus = 0;
 
 void spawn_position(int *out_x, int *out_y) {
   int seed = timer_counter * 1103515245 + 12345;
@@ -59,6 +60,7 @@ void try_spawn_enemy(Enemy **enemies, int *count) {
   e->max_hp += enemy_hp_bonus;
   e->hp = e->max_hp;
   e->attack += enemy_atk_bonus;
+  e->speed += enemy_spd_bonus;
 
   enemies[slot] = e;
   if (slot >= *count)
