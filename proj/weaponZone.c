@@ -1,5 +1,4 @@
 #include "weaponZone.h"
-#include "graphic.h"
 #include "player.h"
 #include "spawner.h"
 #include "weapon.h"
