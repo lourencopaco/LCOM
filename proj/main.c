@@ -128,13 +128,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
   weapon_count++;
 
-  sprite_t *spr_heart_full = sprite_create((xpm_map_t)heart_full_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_full =
+      sprite_create((xpm_map_t)heart_full_xpm, 0, 0, 0, 0);
   sprite_t *spr_heart_3_4 = sprite_create((xpm_map_t)heart_3_4_xpm, 0, 0, 0, 0);
-  sprite_t *spr_heart_half = sprite_create((xpm_map_t)heart_half_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_half =
+      sprite_create((xpm_map_t)heart_half_xpm, 0, 0, 0, 0);
   sprite_t *spr_heart_1_4 = sprite_create((xpm_map_t)heart_1_4_xpm, 0, 0, 0, 0);
-  sprite_t *spr_heart_empty = sprite_create((xpm_map_t)heart_empty_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_empty =
+      sprite_create((xpm_map_t)heart_empty_xpm, 0, 0, 0, 0);
 
-  if (!spr_heart_full || !spr_heart_empty || !spr_heart_half || !spr_heart_1_4 || !spr_heart_3_4) {
+  if (!spr_heart_full || !spr_heart_empty || !spr_heart_half ||
+      !spr_heart_1_4 || !spr_heart_3_4) {
     vg_exit();
     printf("Error: Failed to load heart sprites\n");
     return 1;
@@ -241,32 +245,32 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         for (int ei = 0; ei < enemy_count; ei++) {
           if (enemies[ei] == NULL) {
-             enemies[ei] = enemies[enemy_count - 1];
-             enemies[enemy_count - 1] = NULL;
-             enemy_count--;
-             ei--; 
-             continue;
+            enemies[ei] = enemies[enemy_count - 1];
+            enemies[enemy_count - 1] = NULL;
+            enemy_count--;
+            ei--;
+            continue;
           }
-          
+
           if (enemy_is_dead(enemies[ei])) {
             if (player_gain_xp(player, enemies[ei]->xp_reward)) {
               levelup_generate_offers(&lu_state, weapons, weapon_count);
               cur_state = STATE_LEVEL_UP;
             }
             destroy_enemy(enemies[ei]);
-            
+
             enemies[ei] = enemies[enemy_count - 1];
             enemies[enemy_count - 1] = NULL;
             enemy_count--;
-            ei--; 
-            
+            ei--;
+
             enemies_to_respawn++;
             continue;
           }
-          
+
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
           sprite_draw_scaled(enemies[ei]->sprite, 40, 40);
-          
+
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
                 enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
@@ -291,19 +295,24 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         int total_hearts = player->max_hp / 20;
         int current_hp = player->hp;
-        if (current_hp < 0) current_hp = 0;
-        
+        if (current_hp < 0)
+          current_hp = 0;
+
         for (int h = 0; h < total_hearts; h++) {
-            sprite_t *spr = spr_heart_empty;
-            int heart_val = current_hp - (h * 20);
-            if (heart_val >= 20) spr = spr_heart_full;
-            else if (heart_val >= 15) spr = spr_heart_3_4;
-            else if (heart_val >= 10) spr = spr_heart_half;
-            else if (heart_val >= 5) spr = spr_heart_1_4;
-            
-            spr->x = 20 + h * 45; // 45 pixels spacing for 40x40 size
-            spr->y = SCREEN_H - 60; // bottom corner
-            sprite_draw_scaled(spr, 40, 40); // Size of the character
+          sprite_t *spr = spr_heart_empty;
+          int heart_val = current_hp - (h * 20);
+          if (heart_val >= 20)
+            spr = spr_heart_full;
+          else if (heart_val >= 15)
+            spr = spr_heart_3_4;
+          else if (heart_val >= 10)
+            spr = spr_heart_half;
+          else if (heart_val >= 5)
+            spr = spr_heart_1_4;
+
+          spr->x = 20 + h * 45;            // 45 pixels spacing for 40x40 size
+          spr->y = SCREEN_H - 60;          // bottom corner
+          sprite_draw_scaled(spr, 40, 40); // Size of the character
         }
 
         vg_draw_rectangle(20, 36, 150, 8, 8);
@@ -317,6 +326,16 @@ int(proj_main_loop)(int argc, char *argv[]) {
         lv_buf[4] = (lv >= 10) ? ('0' + lv % 10) : '\0';
         lv_buf[5] = '\0';
         vg_draw_text(lv_buf, 20, 48, 1, 15);
+
+        int seconds = game_ticks / 60; // 60 FPS
+        int mins = seconds / 60;
+        int secs = seconds % 60;
+        char time_buf[16] = "TIME 00:00";
+        time_buf[5] = '0' + (mins / 10);
+        time_buf[6] = '0' + (mins % 10);
+        time_buf[8] = '0' + (secs / 10);
+        time_buf[9] = '0' + (secs % 10);
+        vg_draw_text(time_buf, SCREEN_W - 150, 20, 1, 15);
 
         if (player_is_dead(player)) {
           cur_state = STATE_DEFEATED;
@@ -335,6 +354,16 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text("DEFEATED", SCREEN_W / 2 - 150, 280, 3, 15);
         vg_draw_text("PRESS ANY KEY", SCREEN_W / 2 - 160, 360, 2, 15);
         vg_draw_text("TO RETURN TO MENU", SCREEN_W / 2 - 200, 400, 2, 15);
+
+        int seconds = game_ticks / 60;
+        int mins = seconds / 60;
+        int secs = seconds % 60;
+        char time_buf[16] = "TIME 00:00";
+        time_buf[5] = '0' + (mins / 10);
+        time_buf[6] = '0' + (mins % 10);
+        time_buf[8] = '0' + (secs / 10);
+        time_buf[9] = '0' + (secs % 10);
+        vg_draw_text(time_buf, SCREEN_W / 2 - 170, 200, 4, 15);
 
       } else if (cur_state == STATE_VICTORY) {
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 2);
@@ -356,11 +385,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_rectangle(target_x - 2, target_y - 2, 5, 5, 14);
       }
 
-      vg_draw_rectangle(mouse_x, mouse_y, 3, 14, 0); 
-      vg_draw_rectangle(mouse_x, mouse_y, 10, 3, 0); 
-      vg_draw_rectangle(mouse_x + 3, mouse_y + 3, 5, 5, 0); 
+      vg_draw_rectangle(mouse_x, mouse_y, 3, 14, 0);
+      vg_draw_rectangle(mouse_x, mouse_y, 10, 3, 0);
+      vg_draw_rectangle(mouse_x + 3, mouse_y + 3, 5, 5, 0);
 
-      vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 1, 11, 63); 
+      vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 1, 11, 63);
       vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 7, 1, 63);
 
       vg_flush();
@@ -386,7 +415,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           if (menu_option == 0) {
-            
+
             for (int i = 0; i < enemy_count; i++) {
               if (enemies[i] != NULL) {
                 destroy_enemy(enemies[i]);
@@ -406,7 +435,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
                 weapons[wi] = NULL;
               }
             }
-            
+
             weapon_count = 0;
             weapons[weapon_count] = missile_weapon_create();
             if (weapons[weapon_count] != NULL) {
@@ -414,6 +443,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
             }
 
             reset_game(player, enemies, &enemy_count, weapons, weapon_count);
+            game_ticks = 0;
             cur_state = STATE_GAME;
           } else if (menu_option == 1) {
             previous_state = STATE_MENU;
@@ -489,12 +519,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           levelup_apply(&lu_state, lu_cursor, weapons, &weapon_count, player);
           lu_cursor = 0;
-          
+
           key_up = false;
           key_down = false;
           key_left = false;
           key_right = false;
-          
+
           cur_state = STATE_GAME;
         }
         break;
@@ -568,10 +598,3 @@ int(proj_main_loop)(int argc, char *argv[]) {
   vg_exit();
   return 0;
 }
-
-
-
-
-
-
-
