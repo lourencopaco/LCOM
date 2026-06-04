@@ -11,6 +11,7 @@
 typedef struct {
   sprite_t *sprite;
   int speed;
+  int initial_speed;
   int hp;
   int max_hp;
   int attack;

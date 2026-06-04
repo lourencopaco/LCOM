@@ -11,7 +11,7 @@ typedef struct {
 } LevelUpOffer;
 
 typedef struct {
-  LevelUpOffer offers[2];
+  LevelUpOffer offers[3];
 } LevelUpState;
 
 void levelup_generate_offers(LevelUpState *s, Weapon **weapons, int count);
