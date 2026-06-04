@@ -135,6 +135,14 @@ int vg_draw_xpm(uint16_t x, uint16_t y, xpm_image_t img, uint8_t *map) {
   return 0;
 }
 
+/* Writes a full prebuilt screen row directly into the back buffer.
+ * Used by background.c to blit tile rows without any per-pixel overhead. */
+void vg_blit_row(uint16_t y, const uint8_t *src, uint16_t len) {
+  if (y >= vmi.YResolution) return;
+  if (len > vmi.XResolution) len = vmi.XResolution;
+  memcpy(back_buffer + y * row_bytes, src, len);
+}
+
 int(vg_clear_buffer)() {
   memset(back_buffer, 0, vmi.YResolution * row_bytes);
   return 0;

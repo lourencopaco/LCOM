@@ -1,7 +1,9 @@
 #include "animation.h"
 #include "assets/attacks.h"
+#include "assets/grass.h"
 #include "assets/mage.h"
 #include "bad_apple.h"
+#include "background.h"
 #include "enemy.h"
 #include "font.h"
 #include "graphic.h"
@@ -39,6 +41,11 @@ int main(int argc, char *argv[]) {
 int(proj_main_loop)(int argc, char *argv[]) {
   if (vg_init(0x105) != 0)
     return 1;
+
+    if (bg_init((xpm_map_t)grass) != 0) {
+    vg_exit();
+    return 1;
+}
 
   if (!ba_open()) {
     vg_exit();
@@ -145,7 +152,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
       }
 
       timer_int_handler();
-      vg_clear_buffer();
+      if (cur_state == STATE_GAME || cur_state == STATE_LEVEL_UP || cur_state == STATE_PAUSE) {
+        bg_draw();      // draws grass, replaces the clear
+      } 
+      else {
+        vg_clear_buffer();  // black background for menu, defeated, etc.
+      }
 
       if (cur_state == STATE_MENU) {
         ba_tick++;
@@ -462,6 +474,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
     else
       missile_weapon_destroy(weapons[wi]);
   }
+
+  bg_destroy();
   mouse_disable_data_reporting();
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();
