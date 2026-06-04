@@ -236,21 +236,36 @@ int(proj_main_loop)(int argc, char *argv[]) {
         int px = player->sprite->x + player->sprite->display_w / 2;
         int py = player->sprite->y + player->sprite->display_h / 2;
 
+        int enemies_to_respawn = 0;
+
         for (int ei = 0; ei < enemy_count; ei++) {
-          if (enemies[ei] == NULL)
-            continue;
+          if (enemies[ei] == NULL) {
+             enemies[ei] = enemies[enemy_count - 1];
+             enemies[enemy_count - 1] = NULL;
+             enemy_count--;
+             ei--; 
+             continue;
+          }
+          
           if (enemy_is_dead(enemies[ei])) {
             if (player_gain_xp(player, enemies[ei]->xp_reward)) {
               levelup_generate_offers(&lu_state, weapons, weapon_count);
               cur_state = STATE_LEVEL_UP;
             }
             destroy_enemy(enemies[ei]);
-            enemies[ei] = NULL;
-            try_spawn_enemy(enemies, &enemy_count);
+            
+            enemies[ei] = enemies[enemy_count - 1];
+            enemies[enemy_count - 1] = NULL;
+            enemy_count--;
+            ei--; 
+            
+            enemies_to_respawn++;
             continue;
           }
+          
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
           sprite_draw_scaled(enemies[ei]->sprite, 40, 40);
+          
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
                 enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
@@ -258,6 +273,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
                 enemies[ei]->sprite->y + enemies[ei]->sprite->display_h / 2;
             player_take_damage_from(player, enemies[ei]->attack, ecx, ecy);
           }
+        }
+
+        for (int i = 0; i < enemies_to_respawn; i++) {
+          try_spawn_enemy(enemies, &enemy_count);
         }
 
         for (int wi = 0; wi < weapon_count; wi++) {
@@ -285,6 +304,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
         lv_buf[4] = (lv >= 10) ? ('0' + lv % 10) : '\0';
         lv_buf[5] = '\0';
         vg_draw_text(lv_buf, 20, 48, 1, 15);
+
+        if (player_is_dead(player)) {
+          cur_state = STATE_DEFEATED;
+        }
 
       } else if (cur_state == STATE_PAUSE) {
         sprite_draw_scaled(player->sprite, 40, 40);
@@ -320,6 +343,13 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_rectangle(target_x - 2, target_y - 2, 5, 5, 14);
       }
 
+      vg_draw_rectangle(mouse_x, mouse_y, 3, 14, 0); 
+      vg_draw_rectangle(mouse_x, mouse_y, 10, 3, 0); 
+      vg_draw_rectangle(mouse_x + 3, mouse_y + 3, 5, 5, 0); 
+
+      vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 1, 11, 63); 
+      vg_draw_rectangle(mouse_x + 1, mouse_y + 1, 7, 1, 63);
+
       vg_flush();
     }
 
@@ -343,6 +373,33 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           if (menu_option == 0) {
+            
+            for (int i = 0; i < enemy_count; i++) {
+              if (enemies[i] != NULL) {
+                destroy_enemy(enemies[i]);
+                enemies[i] = NULL;
+              }
+            }
+            enemy_count = 0;
+
+            for (int wi = 0; wi < weapon_count; wi++) {
+              if (weapons[wi] != NULL) {
+                if (weapons[wi]->type == WEAPON_AURA)
+                  aura_weapon_destroy(weapons[wi]);
+                else if (weapons[wi]->type == WEAPON_BLASTER)
+                  blaster_weapon_destroy(weapons[wi]);
+                else
+                  missile_weapon_destroy(weapons[wi]);
+                weapons[wi] = NULL;
+              }
+            }
+            
+            weapon_count = 0;
+            weapons[weapon_count] = missile_weapon_create();
+            if (weapons[weapon_count] != NULL) {
+              weapon_count++;
+            }
+
             reset_game(player, enemies, &enemy_count, weapons, weapon_count);
             cur_state = STATE_GAME;
           } else if (menu_option == 1) {
@@ -375,14 +432,22 @@ int(proj_main_loop)(int argc, char *argv[]) {
               pause_option++;
           }
         } else if (scancode_byte == ENTER_BREAK_CODE) {
-          if (pause_option == 0)
+          if (pause_option == 0) {
+            key_up = false;
+            key_down = false;
+            key_left = false;
+            key_right = false;
             cur_state = STATE_GAME;
-          else if (pause_option == 1) {
+          } else if (pause_option == 1) {
             previous_state = STATE_PAUSE;
             cur_state = STATE_HOW_TO_PLAY;
           } else if (pause_option == 2)
             cur_state = STATE_MENU;
         } else if (scancode_byte == P_BREAK_CODE) {
+          key_up = false;
+          key_down = false;
+          key_left = false;
+          key_right = false;
           cur_state = STATE_GAME;
         }
         break;
@@ -411,6 +476,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
         } else if (scancode_byte == ENTER_BREAK_CODE) {
           levelup_apply(&lu_state, lu_cursor, weapons, &weapon_count, player);
           lu_cursor = 0;
+          
+          key_up = false;
+          key_down = false;
+          key_left = false;
+          key_right = false;
+          
           cur_state = STATE_GAME;
         }
         break;
@@ -418,9 +489,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
       default:
         break;
       }
-
-      if (cur_state == STATE_GAME && player_is_dead(player))
-        cur_state = STATE_DEFEATED;
     }
 
     if (msg.m_notify.interrupts & mouse_irq) {
@@ -434,9 +502,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           byteIndex = 0;
           mouse_build_packet();
 
-          if (!mouse_packet.x_ov && !mouse_packet.y_ov &&
-              mouse_packet.delta_x > -100 && mouse_packet.delta_x < 100 &&
-              mouse_packet.delta_y > -100 && mouse_packet.delta_y < 100) {
+          if (!mouse_packet.x_ov && !mouse_packet.y_ov) {
 
             mouse_x += mouse_packet.delta_x;
             mouse_y -= mouse_packet.delta_y;
@@ -484,3 +550,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
   vg_exit();
   return 0;
 }
+
+
+
+
+
+
+
