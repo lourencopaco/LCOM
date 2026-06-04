@@ -1,8 +1,13 @@
 #include "animation.h"
 #include "assets/attacks.h"
+<<<<<<< HEAD
 #include "assets/heart.h"
+=======
+#include "assets/grass.h"
+>>>>>>> f767f16 (we have now a basic grass background, not done but good enough)
 #include "assets/mage.h"
 #include "bad_apple.h"
+#include "background.h"
 #include "enemy.h"
 #include "font.h"
 #include "graphic.h"
@@ -40,6 +45,11 @@ int main(int argc, char *argv[]) {
 int(proj_main_loop)(int argc, char *argv[]) {
   if (vg_init(0x105) != 0)
     return 1;
+
+    if (bg_init((xpm_map_t)grass) != 0) {
+    vg_exit();
+    return 1;
+}
 
   if (!ba_open()) {
     vg_exit();
@@ -158,7 +168,12 @@ int(proj_main_loop)(int argc, char *argv[]) {
       }
 
       timer_int_handler();
-      vg_clear_buffer();
+      if (cur_state == STATE_GAME || cur_state == STATE_LEVEL_UP || cur_state == STATE_PAUSE) {
+        bg_draw();      // draws grass, replaces the clear
+      } 
+      else {
+        vg_clear_buffer();  // black background for menu, defeated, etc.
+      }
 
       if (cur_state == STATE_MENU) {
         ba_tick++;
@@ -554,12 +569,16 @@ int(proj_main_loop)(int argc, char *argv[]) {
       missile_weapon_destroy(weapons[wi]);
   }
 
+<<<<<<< HEAD
   sprite_destroy(spr_heart_full);
   sprite_destroy(spr_heart_3_4);
   sprite_destroy(spr_heart_half);
   sprite_destroy(spr_heart_1_4);
   sprite_destroy(spr_heart_empty);
 
+=======
+  bg_destroy();
+>>>>>>> f767f16 (we have now a basic grass background, not done but good enough)
   mouse_disable_data_reporting();
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();

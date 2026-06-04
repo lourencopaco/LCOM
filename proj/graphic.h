@@ -14,5 +14,6 @@ int(vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height,
 int(vg_draw_xpm)(uint16_t x, uint16_t y, xpm_image_t img, uint8_t *map);
 int(vg_clear_buffer)();
 int(vg_flush)();
+void (vg_blit_row)(uint16_t y, const uint8_t *src, uint16_t len);
 
 #endif
