@@ -1,5 +1,6 @@
 #include "animation.h"
 #include "assets/attacks.h"
+#include "assets/heart.h"
 #include "assets/mage.h"
 #include "bad_apple.h"
 #include "enemy.h"
@@ -126,6 +127,18 @@ int(proj_main_loop)(int argc, char *argv[]) {
     return 1;
   }
   weapon_count++;
+
+  sprite_t *spr_heart_full = sprite_create((xpm_map_t)heart_full_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_3_4 = sprite_create((xpm_map_t)heart_3_4_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_half = sprite_create((xpm_map_t)heart_half_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_1_4 = sprite_create((xpm_map_t)heart_1_4_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_empty = sprite_create((xpm_map_t)heart_empty_xpm, 0, 0, 0, 0);
+
+  if (!spr_heart_full || !spr_heart_empty || !spr_heart_half || !spr_heart_1_4 || !spr_heart_3_4) {
+    vg_exit();
+    printf("Error: Failed to load heart sprites\n");
+    return 1;
+  }
 
   state_t cur_state = STATE_MENU;
   int ipc_status;
@@ -276,10 +289,22 @@ int(proj_main_loop)(int argc, char *argv[]) {
             weapon_draw(weapons[wi]);
         }
 
-        vg_draw_rectangle(20, 20, 150, 12, 8);
-        int hp_fill = (player->hp * 150) / player->max_hp;
-        vg_draw_rectangle(20, 20, hp_fill, 12, 4);
-        vg_draw_text("HP", 174, 18, 1, 15);
+        int total_hearts = player->max_hp / 20;
+        int current_hp = player->hp;
+        if (current_hp < 0) current_hp = 0;
+        
+        for (int h = 0; h < total_hearts; h++) {
+            sprite_t *spr = spr_heart_empty;
+            int heart_val = current_hp - (h * 20);
+            if (heart_val >= 20) spr = spr_heart_full;
+            else if (heart_val >= 15) spr = spr_heart_3_4;
+            else if (heart_val >= 10) spr = spr_heart_half;
+            else if (heart_val >= 5) spr = spr_heart_1_4;
+            
+            spr->x = 20 + h * 45; // 45 pixels spacing for 40x40 size
+            spr->y = SCREEN_H - 60; // bottom corner
+            sprite_draw_scaled(spr, 40, 40); // Size of the character
+        }
 
         vg_draw_rectangle(20, 36, 150, 8, 8);
         int xp_fill = (player->xp * 150) / player->xp_to_next_level;
@@ -528,6 +553,13 @@ int(proj_main_loop)(int argc, char *argv[]) {
     else
       missile_weapon_destroy(weapons[wi]);
   }
+
+  sprite_destroy(spr_heart_full);
+  sprite_destroy(spr_heart_3_4);
+  sprite_destroy(spr_heart_half);
+  sprite_destroy(spr_heart_1_4);
+  sprite_destroy(spr_heart_empty);
+
   mouse_disable_data_reporting();
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();
