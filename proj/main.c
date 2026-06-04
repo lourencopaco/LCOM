@@ -1,13 +1,11 @@
 #include "animation.h"
 #include "assets/attacks.h"
-<<<<<<< HEAD
-#include "assets/heart.h"
-=======
 #include "assets/grass.h"
->>>>>>> f767f16 (we have now a basic grass background, not done but good enough)
+#include "assets/heart.h"
 #include "assets/mage.h"
-#include "bad_apple.h"
+#include "assets/slime.h"
 #include "background.h"
+#include "bad_apple.h"
 #include "enemy.h"
 #include "font.h"
 #include "graphic.h"
@@ -47,10 +45,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
   if (vg_init(0x105) != 0)
     return 1;
 
-    if (bg_init((xpm_map_t)grass) != 0) {
+  if (bg_init((xpm_map_t)grass) != 0) {
     vg_exit();
     return 1;
-}
+  }
 
   if (!ba_open()) {
     vg_exit();
@@ -139,13 +137,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
   }
   weapon_count++;
 
-  sprite_t *spr_heart_full = sprite_create((xpm_map_t)heart_full_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_full =
+      sprite_create((xpm_map_t)heart_full_xpm, 0, 0, 0, 0);
   sprite_t *spr_heart_3_4 = sprite_create((xpm_map_t)heart_3_4_xpm, 0, 0, 0, 0);
-  sprite_t *spr_heart_half = sprite_create((xpm_map_t)heart_half_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_half =
+      sprite_create((xpm_map_t)heart_half_xpm, 0, 0, 0, 0);
   sprite_t *spr_heart_1_4 = sprite_create((xpm_map_t)heart_1_4_xpm, 0, 0, 0, 0);
-  sprite_t *spr_heart_empty = sprite_create((xpm_map_t)heart_empty_xpm, 0, 0, 0, 0);
+  sprite_t *spr_heart_empty =
+      sprite_create((xpm_map_t)heart_empty_xpm, 0, 0, 0, 0);
 
-  if (!spr_heart_full || !spr_heart_empty || !spr_heart_half || !spr_heart_1_4 || !spr_heart_3_4) {
+  if (!spr_heart_full || !spr_heart_empty || !spr_heart_half ||
+      !spr_heart_1_4 || !spr_heart_3_4) {
     vg_exit();
     printf("Error: Failed to load heart sprites\n");
     return 1;
@@ -169,11 +171,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
       }
 
       timer_int_handler();
-      if (cur_state == STATE_GAME || cur_state == STATE_LEVEL_UP || cur_state == STATE_PAUSE) {
-        bg_draw();      // draws grass, replaces the clear
-      } 
-      else {
-        vg_clear_buffer();  // black background for menu, defeated, etc.
+      if (cur_state == STATE_GAME || cur_state == STATE_LEVEL_UP ||
+          cur_state == STATE_PAUSE) {
+        bg_draw(); // draws grass, replaces the clear
+      } else {
+        vg_clear_buffer(); // black background for menu, defeated, etc.
       }
 
       if (cur_state == STATE_MENU) {
@@ -285,7 +287,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
 
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
-          sprite_draw_scaled(enemies[ei]->sprite, 40, 40);
+          sprite_draw_scaled(enemies[ei]->sprite, 96, 96);
 
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
@@ -311,19 +313,24 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
         int total_hearts = player->max_hp / 20;
         int current_hp = player->hp;
-        if (current_hp < 0) current_hp = 0;
-        
+        if (current_hp < 0)
+          current_hp = 0;
+
         for (int h = 0; h < total_hearts; h++) {
-            sprite_t *spr = spr_heart_empty;
-            int heart_val = current_hp - (h * 20);
-            if (heart_val >= 20) spr = spr_heart_full;
-            else if (heart_val >= 15) spr = spr_heart_3_4;
-            else if (heart_val >= 10) spr = spr_heart_half;
-            else if (heart_val >= 5) spr = spr_heart_1_4;
-            
-            spr->x = 20 + h * 45; // 45 pixels spacing for 40x40 size
-            spr->y = SCREEN_H - 60; // bottom corner
-            sprite_draw_scaled(spr, 40, 40); // Size of the character
+          sprite_t *spr = spr_heart_empty;
+          int heart_val = current_hp - (h * 20);
+          if (heart_val >= 20)
+            spr = spr_heart_full;
+          else if (heart_val >= 15)
+            spr = spr_heart_3_4;
+          else if (heart_val >= 10)
+            spr = spr_heart_half;
+          else if (heart_val >= 5)
+            spr = spr_heart_1_4;
+
+          spr->x = 20 + h * 45;            // 45 pixels spacing for 40x40 size
+          spr->y = SCREEN_H - 60;          // bottom corner
+          sprite_draw_scaled(spr, 40, 40); // Size of the character
         }
 
         vg_draw_rectangle(20, 36, 150, 8, 8);
@@ -575,17 +582,13 @@ int(proj_main_loop)(int argc, char *argv[]) {
     else
       missile_weapon_destroy(weapons[wi]);
   }
-
-<<<<<<< HEAD
   sprite_destroy(spr_heart_full);
   sprite_destroy(spr_heart_3_4);
   sprite_destroy(spr_heart_half);
   sprite_destroy(spr_heart_1_4);
   sprite_destroy(spr_heart_empty);
 
-=======
   bg_destroy();
->>>>>>> f767f16 (we have now a basic grass background, not done but good enough)
   mouse_disable_data_reporting();
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();

@@ -76,7 +76,7 @@ void aura_draw_at(Weapon *w, Player *player) {
   int px = player->sprite->x + player->sprite->display_w / 2;
   int py = player->sprite->y + player->sprite->display_h / 2;
 
-  uint8_t color = (ad->cooldown_cur < ad->cooldown_max / 4) ? 13 : 5;
+  uint8_t color = (ad->cooldown_cur < ad->cooldown_max / 4) ? 4 : 63;
 
   draw_circle(px, py, ad->radius, color);
   draw_circle(px, py, ad->radius - 1, color);
