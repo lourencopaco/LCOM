@@ -1,7 +1,14 @@
 #include "animation.h"
 #include "assets/attacks.h"
+<<<<<<< HEAD
 #include "assets/grass.h"
+=======
+<<<<<<< HEAD
+>>>>>>> aead68c (we have now a basic grass background, not done but good enough)
 #include "assets/heart.h"
+=======
+#include "assets/grass.h"
+>>>>>>> f767f16 (we have now a basic grass background, not done but good enough)
 #include "assets/mage.h"
 #include "bad_apple.h"
 #include "background.h"
@@ -566,13 +573,20 @@ int(proj_main_loop)(int argc, char *argv[]) {
       missile_weapon_destroy(weapons[wi]);
   }
 
+<<<<<<< HEAD
   bg_destroy();
+=======
+<<<<<<< HEAD
+>>>>>>> aead68c (we have now a basic grass background, not done but good enough)
   sprite_destroy(spr_heart_full);
   sprite_destroy(spr_heart_3_4);
   sprite_destroy(spr_heart_half);
   sprite_destroy(spr_heart_1_4);
   sprite_destroy(spr_heart_empty);
 
+=======
+  bg_destroy();
+>>>>>>> f767f16 (we have now a basic grass background, not done but good enough)
   mouse_disable_data_reporting();
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();
