@@ -8,8 +8,26 @@ static FILE *ba_file = NULL;
 static uint8_t frame_buf[BA_FRAME_BYTES];
 
 bool ba_open(void) {
-  ba_file = fopen("/home/lcom/labs/proj/bad_apple.bin", "rb");
-  return ba_file != NULL;
+  const char *paths[] = {
+      "/home/lcom/labs/proj/bad_apple.bin",
+      "/home/lcom/labs/shared/grupo_2leic05_5/proj/bad_apple.bin",
+      "/home/lcom/labs/shared/proj/bad_apple.bin",
+      "/home/lcom/labs/grupo_2leic05_5/proj/bad_apple.bin",
+      "/home/lcom/labs/g05/proj/bad_apple.bin",
+      "bad_apple.bin",
+      "../bad_apple.bin"
+  };
+  
+  for (int i = 0; i < 7; i++) {
+      ba_file = fopen(paths[i], "rb");
+      if (ba_file) {
+          printf("Success! Found bad_apple.bin at: %s\n", paths[i]);
+          return true;
+      }
+  }
+  
+  printf("Error: Could not find bad_apple.bin in any known path.\n");
+  return false;
 }
 
 void ba_close(void) {
