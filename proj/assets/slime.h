@@ -7,7 +7,7 @@ static xpm_row_t const slime_xpm[] = {
     ".	60",
     "+	12",
     "#	39",
-    "=	0",
+    "=	56",
     "                                                                ",
     "                                                                ",
     "                                                                ",
