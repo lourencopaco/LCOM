@@ -295,7 +295,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
 
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
-          sprite_draw_scaled(enemies[ei]->sprite, 45, 45);
+          sprite_draw_scaled(enemies[ei]->sprite, 40, 40);
+
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
                 enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
@@ -319,6 +320,11 @@ int(proj_main_loop)(int argc, char *argv[]) {
           else
             weapon_draw(weapons[wi]);
         }
+        int total_hearts = player->max_hp / 20;
+        int current_hp = player->hp;
+        if (current_hp < 0)
+          current_hp = 0;
+
         int total_hearts = player->max_hp / 20;
         int current_hp = player->hp;
         if (current_hp < 0)
@@ -363,7 +369,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
         time_buf[9] = '0' + (secs % 10);
         vg_draw_text(time_buf, SCREEN_W - 150, 20, 1, 15);
 
->>>>>>> origin/UI/Enhanced
         if (player_is_dead(player)) {
           cur_state = STATE_DEFEATED;
         }
