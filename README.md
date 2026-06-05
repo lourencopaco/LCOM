@@ -77,5 +77,5 @@ Group members:
 
 <Thomas> <Tuerlinckx> (<up202403993@up.pt>)
 <Filipe> <Silva> (<up202409216@up.pt>)
-<first name> <family name> (<email address>)
+<Gonçalo> <Monteiro> (<up202406698@up.pt>)
 <first name> <family name> (<email address>)
