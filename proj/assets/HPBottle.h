@@ -4,7 +4,7 @@
 
 static xpm_row_t const HPBottle[] = {
 
-    "64 64 6 1",
+    "64 64 6",
     " 	56",
     ".	36",
     "+	56",

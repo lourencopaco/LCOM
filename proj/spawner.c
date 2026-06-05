@@ -97,6 +97,7 @@ void reset_game(Player *player, Enemy **enemies, int *count, Weapon **weapons,
   spawn_timer = 0;
   game_ticks = 0;
   enemy_hp_bonus = 0;
+  enemy_spd_bonus = 0;
   enemy_atk_bonus = 0;
 
   for (int wi = 0; wi < weapon_count; wi++) {

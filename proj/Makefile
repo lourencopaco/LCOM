@@ -19,6 +19,7 @@ SRCS = main.c \
        spawner.c \
        mouse.c \
 	levelUp.c \
+	pickup.c \
        background.c
        
 

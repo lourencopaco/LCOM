@@ -4,6 +4,7 @@
 #include "enemy.h"
 #include "player.h"
 #include "weapon.h"
+#include <stdbool.h>
 
 typedef struct {
   int radius;

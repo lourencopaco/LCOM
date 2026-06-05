@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define ZONE_ACTIVE_TICKS 300
+#define ZONE_COOLDOWN_TICKS 900
+
 static void draw_circle(int cx, int cy, int r, uint8_t color) {
   if (r <= 0)
     return;
@@ -89,7 +92,8 @@ static void zone_update(Weapon *w, Player *player, Enemy **enemies, int count,
 static void zone_draw(Weapon *w) { (void)w; }
 
 void zone_draw_at(Weapon *w, Player *player) {
-  if (w == NULL || player == NULL)
+  (void)player;
+  if (w == NULL)
     return;
   ZoneData *az = (ZoneData *)w->data;
   if (az == NULL || !az->active)

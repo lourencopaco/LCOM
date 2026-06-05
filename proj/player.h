@@ -33,7 +33,6 @@ typedef struct {
   int16_t knockback_vy;
   int iframes;
   int base_iframes;
-
 } Player;
 
 Player *create_player(xpm_map_t xpm, int start_x, int start_y);
