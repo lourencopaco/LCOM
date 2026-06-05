@@ -72,7 +72,7 @@ Date: `<date>`
 
 ## Authors and acknowledgment
 
-LCOM Project for group GRUPO_2LEIC<m><n>_<p>.
+LCOM Project for group GRUPO_2LEIC05_5
 Group members:
 
 <Thomas> <Tuerlinckx> (<up202403993@up.pt>)
