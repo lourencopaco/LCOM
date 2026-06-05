@@ -67,8 +67,8 @@ We declare that:
 4. We have not used AI tools to generate complete solutions that we present as entirely our own unaided work, and we have avoided plagiarism, whether from AI outputs or other sources.  
 5. If asked, we will provide details of which tools we used, for which files or parts of the project, and how we verified and adapted their outputs.
 
-Signed: `<Thomas Tuerlinckx>`, `<Filipe Silva>`, `<Gonçalo Monteiro>`, `<student name>`  
-Date: `<date>`
+Signed: `<Thomas Tuerlinckx>`, `<Filipe Silva>`, `<Gonçalo Monteiro>`, `<José Lourenço Paçô>`  
+Date: `<05/06/2026>`
 
 ## Authors and acknowledgment
 
@@ -78,4 +78,4 @@ Group members:
 <Thomas> <Tuerlinckx> (<up202403993@up.pt>)
 <Filipe> <Silva> (<up202409216@up.pt>)
 <Gonçalo> <Monteiro> (<up202406698@up.pt>)
-<first name> <family name> (<email address>)
+<José> <Paçô> (<up202405579@up.pt>)
