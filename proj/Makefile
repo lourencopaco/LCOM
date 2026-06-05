@@ -20,8 +20,9 @@ SRCS = main.c \
        mouse.c \
 	levelUp.c \
 	pickup.c \
-       background.c
-       
+       background.c \
+       rtc.c
+
 
 CFLAGS += -pedantic
 
