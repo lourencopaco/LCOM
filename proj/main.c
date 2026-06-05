@@ -296,7 +296,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
 
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
           sprite_draw_scaled(enemies[ei]->sprite, 45, 45);
-
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
                 enemies[ei]->sprite->x + enemies[ei]->sprite->display_w / 2;
@@ -354,6 +353,17 @@ int(proj_main_loop)(int argc, char *argv[]) {
         lv_buf[5] = '\0';
         vg_draw_text(lv_buf, 20, 48, 1, 15);
 
+        int seconds = game_ticks / 60; // 60 FPS
+        int mins = seconds / 60;
+        int secs = seconds % 60;
+        char time_buf[16] = "TIME 00:00";
+        time_buf[5] = '0' + (mins / 10);
+        time_buf[6] = '0' + (mins % 10);
+        time_buf[8] = '0' + (secs / 10);
+        time_buf[9] = '0' + (secs % 10);
+        vg_draw_text(time_buf, SCREEN_W - 150, 20, 1, 15);
+
+>>>>>>> origin/UI/Enhanced
         if (player_is_dead(player)) {
           cur_state = STATE_DEFEATED;
         }
@@ -371,6 +381,16 @@ int(proj_main_loop)(int argc, char *argv[]) {
         vg_draw_text("DEFEATED", SCREEN_W / 2 - 150, 280, 3, 15);
         vg_draw_text("PRESS ANY KEY", SCREEN_W / 2 - 160, 360, 2, 15);
         vg_draw_text("TO RETURN TO MENU", SCREEN_W / 2 - 200, 400, 2, 15);
+
+        int seconds = game_ticks / 60;
+        int mins = seconds / 60;
+        int secs = seconds % 60;
+        char time_buf[16] = "TIME 00:00";
+        time_buf[5] = '0' + (mins / 10);
+        time_buf[6] = '0' + (mins % 10);
+        time_buf[8] = '0' + (secs / 10);
+        time_buf[9] = '0' + (secs % 10);
+        vg_draw_text(time_buf, SCREEN_W / 2 - 170, 200, 4, 15);
 
       } else if (cur_state == STATE_VICTORY) {
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 2);
@@ -452,6 +472,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
             }
 
             reset_game(player, enemies, &enemy_count, weapons, weapon_count);
+            game_ticks = 0;
             cur_state = STATE_GAME;
           } else if (menu_option == 1) {
             previous_state = STATE_MENU;
@@ -599,7 +620,6 @@ int(proj_main_loop)(int argc, char *argv[]) {
   sprite_destroy(spr_heart_1_4);
   sprite_destroy(spr_heart_empty);
 
-  bg_destroy();
   mouse_disable_data_reporting();
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();

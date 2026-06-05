@@ -31,7 +31,7 @@ Player *create_player(xpm_map_t xpm, int start_x, int start_y) {
   p->is_moving = false;
 
   p->speed = 10;
-  p->max_hp = 100;
+  p->max_hp = 20;
   p->hp = p->max_hp;
   p->xp = 0;
   p->level = 1;
