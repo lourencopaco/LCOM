@@ -367,14 +367,20 @@ int(proj_main_loop)(int argc, char *argv[]) {
         time_buf[6] = '0' + (mins % 10);
         time_buf[8] = '0' + (secs / 10);
         time_buf[9] = '0' + (secs % 10);
-        vg_draw_text(time_buf, SCREEN_W - 150, 20, 1, 15);
+        vg_draw_text(time_buf, SCREEN_W - 90, 20, 1, 15);
 
-        char rtc_buf[16] = "RTC 00:00";
-        rtc_buf[4] = '0' + (current_time_info.hour / 10);
-        rtc_buf[5] = '0' + (current_time_info.hour % 10);
-        rtc_buf[7] = '0' + (current_time_info.minute / 10);
-        rtc_buf[8] = '0' + (current_time_info.minute % 10);
-        vg_draw_text(rtc_buf, SCREEN_W - 150, 40, 1, 15);
+        char rtc_buf[16] = "00/00/00 00:00";
+        rtc_buf[0] = '0' + (current_time_info.day / 10);
+        rtc_buf[1] = '0' + (current_time_info.day % 10);
+        rtc_buf[3] = '0' + (current_time_info.month / 10);
+        rtc_buf[4] = '0' + (current_time_info.month % 10);
+        rtc_buf[6] = '0' + (current_time_info.year / 10);
+        rtc_buf[7] = '0' + (current_time_info.year % 10);
+        rtc_buf[9] = '0' + (current_time_info.hour / 10);
+        rtc_buf[10] = '0' + (current_time_info.hour % 10);
+        rtc_buf[12] = '0' + (current_time_info.minute / 10);
+        rtc_buf[13] = '0' + (current_time_info.minute % 10);
+        vg_draw_text(rtc_buf, SCREEN_W - 122, 40, 1, 15);
 
         if (player_is_dead(player)) {
           cur_state = STATE_DEFEATED;
