@@ -1,0 +1,11 @@
+proj/proj
+
+# Object files
+*.o
+
+# Generated logs
+trace.txt
+output.txt
+
+
+test/

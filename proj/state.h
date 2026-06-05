@@ -1,0 +1,16 @@
+#ifndef _STATES_H_
+#define _STATES_H_
+
+typedef enum {
+  STATE_MENU,
+  STATE_GAME,
+  STATE_JUMPSCARE,
+  STATE_PAUSE,
+  STATE_DEFEATED,
+  STATE_VICTORY,
+  STATE_LEVEL_UP,
+  STATE_HOW_TO_PLAY,
+  STATE_EXIT,
+} state_t;
+
+#endif
