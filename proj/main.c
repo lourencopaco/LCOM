@@ -295,7 +295,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
           }
 
           update_enemy_movement(enemies[ei], px, py, SCREEN_W, SCREEN_H);
-          sprite_draw_scaled(enemies[ei]->sprite, 96, 96);
+          sprite_draw_scaled(enemies[ei]->sprite, 45, 45);
 
           if (enemy_collides_with_player(enemies[ei], player->sprite)) {
             int ecx =
