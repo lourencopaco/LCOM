@@ -377,13 +377,32 @@ int(proj_main_loop)(int argc, char *argv[]) {
       } else if (cur_state == STATE_HOW_TO_PLAY) {
         vg_draw_rectangle(0, 0, SCREEN_W, SCREEN_H, 0);
         vg_draw_text("HOW TO PLAY", 270, 20, 3, 14);
-        vg_draw_text("MOVE: CLICK TO MOVE / ARROWS", 50, 100, 2, 15);
-        vg_draw_text("PAUSE: P OR ESC", 50, 150, 2, 15);
-        vg_draw_text(">", 30, 200, 2, 14);
+
+        vg_draw_text("MOVEMENT", 50, 80, 2, 14);
+        vg_draw_text("ARROW KEYS: MOVE CHARACTER", 50, 110, 1, 15);
+        vg_draw_text("LEFT CLICK: MOVE TO POSITION", 50, 130, 1, 15);
+
+        vg_draw_text("WEAPONS", 50, 170, 2, 14);
+        vg_draw_text("MISSILE: AUTO-AIMS AT NEAREST ENEMY", 50, 200, 1, 15);
+        vg_draw_text("AURA: DAMAGES ALL NEARBY ENEMIES", 50, 220, 1, 15);
+        vg_draw_text("BLASTER: FIRES IN ALL DIRECTIONS", 50, 240, 1, 15);
+        vg_draw_text("ZONE: PLACES A DAMAGING ZONE", 50, 260, 1, 15);
+
+        vg_draw_text("LEVEL UP", 50, 300, 2, 14);
+        vg_draw_text("KILL ENEMIES TO GAIN XP", 50, 330, 1, 15);
+        vg_draw_text("CHOOSE A NEW WEAPON OR UPGRADE STATS", 50, 350, 1, 15);
+        vg_draw_text("STATS: MAX HP +25  SPEED +1  DURABILITY +15", 50, 370, 1,
+                     15);
+
+        vg_draw_text("HP BOTTLE", 50, 410, 2, 14);
+        vg_draw_text("RARE DROP FROM ENEMIES - RESTORES 20 HP", 50, 440, 1, 15);
+
+        vg_draw_text("PAUSE: P OR ESC", 50, 470, 1, 8);
+        vg_draw_text(">", 30, 500, 2, 14);
         if (previous_state == STATE_PAUSE)
-          vg_draw_text("GO BACK", 50, 200, 2, 15);
+          vg_draw_text("GO BACK", 50, 500, 2, 15);
         else
-          vg_draw_text("MAIN MENU", 50, 200, 2, 15);
+          vg_draw_text("MAIN MENU", 50, 500, 2, 15);
       }
 
       if (cur_state == STATE_GAME && is_moving_to_target) {
