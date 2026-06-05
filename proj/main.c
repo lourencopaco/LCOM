@@ -24,6 +24,9 @@
 #include "weaponZone.h"
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
+#include "rtc.h"
+
+extern real_time_info_t current_time_info;
 
 static int ba_tick = 0;
 #define BA_EVERY (60 / 24)
@@ -68,20 +71,33 @@ int(proj_main_loop)(int argc, char *argv[]) {
   bool prev_lb = false;
   int click_cooldown = 0;
 
-  uint8_t timer_bit, kbd_bit, mouse_bit;
+  uint8_t timer_bit, kbd_bit, mouse_bit, rtc_bit;
+
+  if (rtc_subscribe_int(&rtc_bit) != 0) {
+    vg_exit();
+    return 1;
+  }
+  rtc_enable_update_int();
+  rtc_read_time(&current_time_info);
 
   if (timer_subscribe_int(&timer_bit) != 0) {
+    rtc_disable_update_int();
+    rtc_unsubscribe_int();
     vg_exit();
     return 1;
   }
   if (kbd_subscribe_int(&kbd_bit) != 0) {
     timer_unsubscribe_int();
+    rtc_disable_update_int();
+    rtc_unsubscribe_int();
     vg_exit();
     return 1;
   }
   if (mouse_subscribe_int(&mouse_bit) != 0) {
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
+    rtc_disable_update_int();
+    rtc_unsubscribe_int();
     vg_exit();
     return 1;
   }
@@ -89,6 +105,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
     mouse_unsubscribe_int();
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
+    rtc_disable_update_int();
+    rtc_unsubscribe_int();
     vg_exit();
     return 1;
   }
@@ -104,6 +122,7 @@ int(proj_main_loop)(int argc, char *argv[]) {
   uint8_t timer_irq = BIT(timer_bit);
   uint8_t kbd_irq = BIT(kbd_bit);
   uint8_t mouse_irq = BIT(mouse_bit);
+  uint8_t rtc_irq = BIT(rtc_bit);
 
   Player *player = create_player((xpm_map_t)mage_f0, (SCREEN_W - 32) / 2,
                                  (SCREEN_H - 32) / 2);
@@ -112,6 +131,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
     mouse_unsubscribe_int();
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
+    rtc_disable_update_int();
+    rtc_unsubscribe_int();
     vg_exit();
     return 1;
   }
@@ -131,6 +152,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
     mouse_unsubscribe_int();
     kbd_unsubscribe_int();
     timer_unsubscribe_int();
+    rtc_disable_update_int();
+    rtc_unsubscribe_int();
     vg_exit();
     return 1;
   }
@@ -157,6 +180,10 @@ int(proj_main_loop)(int argc, char *argv[]) {
       continue;
     if (_ENDPOINT_P(msg.m_source) != HARDWARE)
       continue;
+
+    if (msg.m_notify.interrupts & rtc_irq) {
+      rtc_ih();
+    }
 
     if (msg.m_notify.interrupts & timer_irq) {
       if (click_cooldown > 0) {
@@ -340,7 +367,20 @@ int(proj_main_loop)(int argc, char *argv[]) {
         time_buf[6] = '0' + (mins % 10);
         time_buf[8] = '0' + (secs / 10);
         time_buf[9] = '0' + (secs % 10);
-        vg_draw_text(time_buf, SCREEN_W - 150, 20, 1, 15);
+        vg_draw_text(time_buf, SCREEN_W - 90, 20, 1, 15);
+
+        char rtc_buf[16] = "00/00/00 00:00";
+        rtc_buf[0] = '0' + (current_time_info.day / 10);
+        rtc_buf[1] = '0' + (current_time_info.day % 10);
+        rtc_buf[3] = '0' + (current_time_info.month / 10);
+        rtc_buf[4] = '0' + (current_time_info.month % 10);
+        rtc_buf[6] = '0' + (current_time_info.year / 10);
+        rtc_buf[7] = '0' + (current_time_info.year % 10);
+        rtc_buf[9] = '0' + (current_time_info.hour / 10);
+        rtc_buf[10] = '0' + (current_time_info.hour % 10);
+        rtc_buf[12] = '0' + (current_time_info.minute / 10);
+        rtc_buf[13] = '0' + (current_time_info.minute % 10);
+        vg_draw_text(rtc_buf, SCREEN_W - 122, 40, 1, 15);
 
         if (player_is_dead(player)) {
           cur_state = STATE_DEFEATED;
@@ -573,6 +613,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
   mouse_unsubscribe_int();
   kbd_unsubscribe_int();
   timer_unsubscribe_int();
+  rtc_disable_update_int();
+  rtc_unsubscribe_int();
   ba_close();
   vg_exit();
   return 0;
