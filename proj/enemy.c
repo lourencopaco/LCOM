@@ -13,7 +13,7 @@ Enemy *create_enemy(xpm_map_t xpm, int start_x, int start_y) {
     free(e);
     return NULL;
   }
-  e->initial_speed = 3;
+  e->initial_speed = 1;
   e->speed = e->initial_speed;
   e->max_hp = 50;
   e->hp = e->max_hp;
