@@ -40,6 +40,7 @@ Player *create_player(xpm_map_t xpm, int start_x, int start_y) {
   p->knockback_vx = 0;
   p->knockback_vy = 0;
   p->iframes = 0;
+  p->base_iframes = 30;
 
   return p;
 }
@@ -198,7 +199,7 @@ void player_take_damage_from(Player *p, int damage, int enemy_cx,
   p->knockback_vx = (int16_t)(dx * mag / s);
   p->knockback_vy = (int16_t)(dy * mag / s);
 
-  p->iframes = 30;
+  p->iframes = p->base_iframes;
 
   printf("Mago recebeu %d de dano! HP: %d/%d (iframes: 60)\n", damage, p->hp,
          p->max_hp);

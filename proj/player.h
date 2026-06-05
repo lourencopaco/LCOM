@@ -32,6 +32,8 @@ typedef struct {
   int16_t knockback_vx;
   int16_t knockback_vy;
   int iframes;
+  int base_iframes;
+
 } Player;
 
 Player *create_player(xpm_map_t xpm, int start_x, int start_y);
@@ -46,4 +48,4 @@ void player_take_damage(Player *p, int damage);
 bool player_is_dead(Player *p);
 void player_take_damage_from(Player *p, int damage, int enemy_cx, int enemy_cy);
 
-#endif /* _PLAYER_H_ */
+#endif

@@ -1,5 +1,8 @@
 #include "spawner.h"
+#include "assets/attacks.h"
 #include "assets/mage.h"
+#include "assets/slime.h"
+
 #include <lcom/lcf.h>
 #include <string.h>
 
@@ -53,7 +56,7 @@ void try_spawn_enemy(Enemy **enemies, int *count) {
   int sx, sy;
   spawn_position(&sx, &sy);
 
-  Enemy *e = create_enemy((xpm_map_t)mage_f0, sx, sy);
+  Enemy *e = create_enemy((xpm_map_t)slime_xpm, sx, sy);
   if (e == NULL)
     return;
 

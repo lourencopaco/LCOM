@@ -1,7 +1,6 @@
 #ifndef _WEAPON_ZONE_H_
 #define _WEAPON_ZONE_H_
 
-#include "animation.h"
 #include "enemy.h"
 #include "player.h"
 #include "weapon.h"
@@ -9,9 +8,10 @@
 typedef struct {
   int radius;
   int damage;
-  int cooldown_max;
-  int cooldown_interval;
-  int cooldown_cur;
+  int active_max;
+  int inactive_max;
+  int timer;
+  bool active;
   int x;
   int y;
 } ZoneData;

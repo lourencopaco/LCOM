@@ -3,11 +3,25 @@
 #include "player.h"
 #include "weapon.h"
 
+typedef enum { OFFER_WEAPON, OFFER_STAT } OfferKind;
+
+typedef enum {
+  STAT_NONE = 0,
+  STAT_MAX_HP,
+  STAT_SPEED,
+  STAT_DURABILITY
+} StatType;
+
 typedef struct {
+  OfferKind kind;
+
   WeaponType type;
-  char label[32];
   bool is_upgrade;
   int weapon_idx;
+
+  StatType stat;
+
+  char label[40];
 } LevelUpOffer;
 
 typedef struct {

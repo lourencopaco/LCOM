@@ -1,4 +1,5 @@
 #include "weaponZone.h"
+#include "graphic.h"
 #include "player.h"
 #include "spawner.h"
 #include "weapon.h"
@@ -6,6 +7,8 @@
 #include <string.h>
 
 static void draw_circle(int cx, int cy, int r, uint8_t color) {
+  if (r <= 0)
+    return;
   int x = 0, y = r, d = 1 - r;
   while (x <= y) {
     vg_draw_pixel((uint16_t)(cx + x), (uint16_t)(cy + y), color);
@@ -16,9 +19,9 @@ static void draw_circle(int cx, int cy, int r, uint8_t color) {
     vg_draw_pixel((uint16_t)(cx - y), (uint16_t)(cy + x), color);
     vg_draw_pixel((uint16_t)(cx + y), (uint16_t)(cy - x), color);
     vg_draw_pixel((uint16_t)(cx - y), (uint16_t)(cy - x), color);
-    if (d < 0) {
+    if (d < 0)
       d += 2 * x + 3;
-    } else {
+    else {
       d += 2 * (x - y) + 5;
       y--;
     }
@@ -26,35 +29,60 @@ static void draw_circle(int cx, int cy, int r, uint8_t color) {
   }
 }
 
+static void zone_pick_position(ZoneData *az, Player *player) {
+  int px = player->sprite->x + player->sprite->display_w / 2;
+  int py = player->sprite->y + player->sprite->display_h / 2;
+  int min_dist = 80;
+
+  for (int attempt = 0; attempt < 10; attempt++) {
+    int nx = az->radius + rand() % (SCREEN_W - 2 * az->radius);
+    int ny = az->radius + rand() % (SCREEN_H - 2 * az->radius);
+    int dx = nx - px, dy = ny - py;
+    if (dx * dx + dy * dy >= min_dist * min_dist) {
+      az->x = nx;
+      az->y = ny;
+      return;
+    }
+  }
+  az->x = az->radius + rand() % (SCREEN_W - 2 * az->radius);
+  az->y = az->radius + rand() % (SCREEN_H - 2 * az->radius);
+}
+
 static void zone_update(Weapon *w, Player *player, Enemy **enemies, int count,
                         int sw, int sh) {
   (void)sw;
   (void)sh;
-
   ZoneData *az = (ZoneData *)w->data;
-
   if (az == NULL || player == NULL)
     return;
 
-  if (az->cooldown_cur > 0) {
-    az->cooldown_cur--;
-    return;
-  }
+  az->timer--;
 
-  az->cooldown_cur = az->cooldown_max;
+  if (az->active) {
 
-  int x = rand() % SCREEN_W;
-  int y = rand() % SCREEN_H;
-  int r2 = az->radius * az->radius;
+    int r2 = az->radius * az->radius;
+    for (int i = 0; i < count; i++) {
+      if (enemies[i] == NULL || enemy_is_dead(enemies[i]))
+        continue;
+      int ex = enemies[i]->sprite->x + enemies[i]->sprite->display_w / 2;
+      int ey = enemies[i]->sprite->y + enemies[i]->sprite->display_h / 2;
+      int dx = ex - az->x, dy = ey - az->y;
+      if (dx * dx + dy * dy <= r2)
+        enemy_take_damage(enemies[i], az->damage);
+    }
 
-  for (int i = 0; i < count; i++) {
-    if (enemies[i] == NULL || enemy_is_dead(enemies[i]))
-      continue;
-    int ex = enemies[i]->sprite->x + enemies[i]->sprite->display_w / 2;
-    int ey = enemies[i]->sprite->y + enemies[i]->sprite->display_h / 2;
-    int dx = ex - x, dy = ey - y;
-    if (dx * dx + dy * dy <= r2)
-      enemy_take_damage(enemies[i], az->damage);
+    if (az->timer <= 0) {
+
+      az->active = false;
+      az->timer = az->inactive_max;
+    }
+  } else {
+    if (az->timer <= 0) {
+
+      zone_pick_position(az, player);
+      az->active = true;
+      az->timer = az->active_max;
+    }
   }
 }
 
@@ -64,17 +92,16 @@ void zone_draw_at(Weapon *w, Player *player) {
   if (w == NULL || player == NULL)
     return;
   ZoneData *az = (ZoneData *)w->data;
-  if (az == NULL)
+  if (az == NULL || !az->active)
     return;
 
-  int px = az->x;
-  int py = az->y;
+  uint8_t color;
+  int threshold = az->active_max / 4;
+  color = (az->timer <= threshold) ? 14 : 11;
 
-  uint8_t color = (az->cooldown_cur < az->cooldown_max / 4) ? 14 : 10;
-
-  draw_circle(px, py, az->radius, color);
-  draw_circle(px, py, az->radius - 1, color);
-  draw_circle(px, py, az->radius - 2, color);
+  draw_circle(az->x, az->y, az->radius, color);
+  draw_circle(az->x, az->y, az->radius - 1, color);
+  draw_circle(az->x, az->y, az->radius - 2, color);
 }
 
 static void zone_upgrade(Weapon *w) {
@@ -83,37 +110,39 @@ static void zone_upgrade(Weapon *w) {
     return;
   switch (w->level) {
   case 2:
-    az->radius += 15;
+    az->damage += 3;
+    az->radius += 10;
     break;
   case 3:
-    az->damage += 5;
+    az->damage += 3;
     break;
   case 4:
-    az->cooldown_max -= 10;
+    az->inactive_max = 750;
     break;
   case 5:
-    az->radius += 20;
+    az->damage += 5;
+    az->radius += 15;
     break;
   case 6:
-    az->damage += 10;
+    az->damage += 5;
     break;
   case 7:
-    az->cooldown_max -= 10;
+    az->inactive_max = 600;
     break;
   case 8:
-    az->radius += 25;
+    az->damage += 8;
+    az->radius += 20;
     break;
   case 9:
-    az->damage += 15;
+    az->damage += 8;
     break;
   case 10:
-    az->radius += 40;
-    az->damage += 30;
-    az->cooldown_max = 10;
+    az->damage += 15;
+    az->radius += 30;
+    az->inactive_max = 480;
     break;
   default:
-    if (az->cooldown_max > 20)
-      az->cooldown_max -= 5;
+    az->damage += 2;
     break;
   }
 }
@@ -129,11 +158,14 @@ Weapon *zone_weapon_create(void) {
     return NULL;
   }
 
-  az->radius = 120;
-  az->damage = 50;
-  az->cooldown_max = 60;
-  az->cooldown_cur = 60;
-  az->cooldown_interval = 300;
+  az->radius = 80;
+  az->damage = 5;
+  az->active_max = 300;
+  az->inactive_max = 900;
+  az->timer = 0;
+  az->active = false;
+  az->x = SCREEN_W / 2;
+  az->y = SCREEN_H / 2;
 
   w->type = WEAPON_ZONE;
   w->level = 1;
@@ -141,7 +173,6 @@ Weapon *zone_weapon_create(void) {
   w->draw = zone_draw;
   w->upgrade = zone_upgrade;
   w->data = az;
-
   return w;
 }
 
